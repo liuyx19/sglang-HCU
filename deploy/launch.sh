@@ -11,7 +11,8 @@ config=${2:-"$here/deploy.env"}
 set -a
 source "$config"
 set +a
-: "${BASE_SIF:?}" "${RUNTIME_BASE:?}" "${P_IP:?}" "${D_IP:?}"
+image=${IMAGE:-${BASE_SIF:-}}
+: "${image:?Set IMAGE to the built SIF}" "${RUNTIME_BASE:?}" "${P_IP:?}" "${D_IP:?}"
 bootstrap=${BOOTSTRAP_PORT:-9998}
 p_port=${P_PORT:-31000}
 d_port=${D_PORT:-31000}
@@ -30,5 +31,5 @@ case "$role" in
               -- --policy round_robin --request-timeout-secs 7200 --prometheus-port "${METRICS_PORT:-9001}") ;;
     *) echo "Unknown role $role" >&2; exit 2 ;;
 esac
-exec bash "$here/run-sif.sh" "$BASE_SIF" "$role" "$RUNTIME_BASE/$role" "${args[@]}"
+exec bash "$here/run-sif.sh" "$image" "$role" "$RUNTIME_BASE/$role" "${args[@]}"
 

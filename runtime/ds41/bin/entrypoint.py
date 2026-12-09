@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-contained SIF launcher for the frozen, retained PD stack."""
+"""Launch the Prefill, Decode or Router process from the image."""
 import argparse
 import fcntl
 import hashlib
@@ -86,7 +86,7 @@ def check_model():
 
 
 def main():
-    parser=argparse.ArgumentParser(description='Retained SGLang '+VERSION+' for gfx936, P8 + D8 PD deployment')
+    parser=argparse.ArgumentParser(description='SGLang '+VERSION+' for gfx936, P8 + D8 PD deployment')
     sub=parser.add_subparsers(dest='role',required=True)
     for role,port in (('p',31000),('d',31000)):
         p=sub.add_parser(role)
@@ -130,6 +130,13 @@ def main():
         if args.host_ip in ('0.0.0.0','::'):raise ValueError('--host-ip must be the node address reachable by its PD peer.')
         if not (Path('/sys/class/net')/args.interface).exists():raise ValueError('Network interface not found: '+args.interface)
         env=json.loads((INSTALL/'config'/('env-'+args.role+'.json')).read_bytes())
+        for name in ('NCCL_TOPO_FILE', 'HIPBLASLT_TUNING_OVERRIDE_FILE', 'HIPBLASLT_TENSILE_LIBPATH',
+                     'ROCBLAS_TENSILE_LIBPATH', 'SGLANG_DSV41_INT8_BLASLT_ALGO_CONFIG'):
+            if name in env and not Path(env[name]).exists():
+                del env[name]
+        for name in ('PATH', 'LD_LIBRARY_PATH'):
+            if name in env and os.environ.get(name):
+                env[name] = ':'.join(dict.fromkeys(filter(None, (env[name] + ':' + os.environ[name]).split(':'))))
         os.environ.update(env)
         os.environ['PYTHONPATH']='/experiment/release/'+args.role+'/overlay-'+args.role+':/usr/local/'
         os.environ.update(P_PORT=str(args.port if args.role=='p' else 31000),

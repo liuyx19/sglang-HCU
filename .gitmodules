@@ -1,0 +1,18 @@
+[submodule "vendor/sglang-das"]
+	path = vendor/sglang-das
+	url = https://github.com/HYGON-AI/sglang-das.git
+[submodule "vendor/deepgemm-das"]
+	path = vendor/deepgemm-das
+	url = https://github.com/HYGON-AI/deepgemm-das.git
+[submodule "vendor/FlashMLA-das"]
+	path = vendor/FlashMLA-das
+	url = https://github.com/HYGON-AI/FlashMLA-das.git
+[submodule "vendor/lightop"]
+	path = vendor/lightop
+	url = https://github.com/HYGON-AI/lightop.git
+[submodule "vendor/DeepEP-das"]
+	path = vendor/DeepEP-das
+	url = https://github.com/HYGON-AI/DeepEP-das.git
+[submodule "vendor/mooncake-das"]
+	path = vendor/mooncake-das
+	url = https://github.com/HYGON-AI/mooncake-das.git

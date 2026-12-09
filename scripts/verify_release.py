@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""Check the offline payload. This command never starts workers or sends requests."""
+"""Check an image's installed runtime payload."""
 from argparse import ArgumentParser
 from hashlib import sha256
 import json
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / 'runtime/ds41'
-EXPERIMENT = RUNTIME / 'experiment'
-CONTROLS = EXPERIMENT / 'release/controls'
-
 
 def read(path):
     return json.loads(path.read_bytes())
@@ -28,54 +22,52 @@ def check(path, expected):
         raise SystemExit(f'File missing or digest mismatch: {path}')
 
 
-def experiment_path(container_path):
+def experiment_path(experiment, container_path):
     path = Path(container_path.removeprefix('/experiment/'))
     if not container_path.startswith('/experiment/') or '..' in path.parts or path.is_absolute():
         raise SystemExit(f'Unexpected runtime path: {container_path}')
-    return EXPERIMENT / path
+    return experiment / path
 
 
-def plugin_files(value):
+def plugin_files(controls, value):
     if isinstance(value, dict):
         if 'file' in value and 'sha256' in value and value['file'].endswith('.py'):
             name = value['file']
             if Path(name).name != name:
                 raise SystemExit(f'Unexpected plugin name: {name}')
-            yield CONTROLS / 'plugins' / name, value['sha256']
+            yield controls / 'plugins' / name, value['sha256']
         for item in value.values():
-            yield from plugin_files(item)
+            yield from plugin_files(controls, item)
     elif isinstance(value, list):
         for item in value:
-            yield from plugin_files(item)
+            yield from plugin_files(controls, item)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--base-sif', type=Path)
-    args = parser.parse_args()
-    release = read(ROOT / 'release.json')
-    if (ROOT / 'release.json').read_bytes() != (RUNTIME / 'release.json').read_bytes():
-        raise SystemExit('The public and runtime release manifests differ')
-    expected = read(RUNTIME / 'manifest.json')
-    plan_file = CONTROLS / 'suite-plan.json'
+    parser.add_argument('--runtime', type=Path, default=Path('/opt/ds41'))
+    runtime = parser.parse_args().runtime
+    experiment = runtime / 'experiment'
+    controls = experiment / 'release/controls'
+    release = read(runtime / 'release.json')
+    expected = read(runtime / 'manifest.json')
+    plan_file = controls / 'suite-plan.json'
     check(plan_file, release['packaged_plan_sha256'])
     plan = read(plan_file)
     if plan['candidate'] != 'FULL-MEGAMOE' or not plan['fused_expert']['fused_input'] or plan['fused_expert']['arm'] != 'B':
         raise SystemExit('The release does not select the full fused path')
     for relative, value in expected['files'].items():
-        check(RUNTIME / relative, value)
-    for target, value in set(plugin_files(plan)):
+        check(runtime / relative, value)
+    for target, value in set(plugin_files(controls, plan)):
         check(target, value)
-    check(experiment_path(plan['fused_expert']['file']), release['full_megamoe_sha256'])
-    check(experiment_path(plan['flashmla_r20']['library']), release['flashmla_sha256'])
+    check(experiment_path(experiment, plan['fused_expert']['file']), release['full_megamoe_sha256'])
+    check(experiment_path(experiment, plan['flashmla_r20']['library']), release['flashmla_sha256'])
     dg = plan['three']
     for key, directory in (('score.so', 'dir'), (dg['mhc'], 'mhc_dir')):
-        check(experiment_path(dg[directory]) / key, dg['hash'][key])
+        check(experiment_path(experiment, dg[directory]) / key, dg['hash'][key])
     for role, weights in (('p', 'prefill_static_load.pt'), ('d', 'decode_static_load.pt')):
-        if not (EXPERIMENT / f'release/{role}' / weights).is_file():
+        if not (experiment / f'release/{role}' / weights).is_file():
             raise SystemExit(f'Missing local expert placement: {weights}')
-    if args.base_sif:
-        check(args.base_sif, release['parent_sif']['sha256'])
     print(f"{release['version']}: {len(expected['files'])} runtime files match; full-fusion, FlashMLA, and DeepGEMM dependencies verified")
 
 

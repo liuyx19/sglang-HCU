@@ -1,18 +1,18 @@
-Bootstrap: localimage
-From: @BASE_SIF@
+Bootstrap: docker
+From: @DTK_IMAGE@
 
 %labels
-    org.opencontainers.image.title SGLang-ds41-gfx936-megamoe
-    org.opencontainers.image.version ds41-gfx936-megamoe
+    org.opencontainers.image.title sglang-HCU
+    org.opencontainers.image.source https://github.com/liuyx19/sglang-HCU
+    org.opencontainers.image.dcu gfx936
 
 %files
-    ds41 /opt/ds41-c7-staging
-    sglang /opt/ds41-sglang-staging
+    source /opt/sglang-hcu-build
+    vendor-wheel /opt/sglang-hcu-vendor-wheel
 
 %post
-    cp -a /opt/ds41-c7-staging/. /opt/ds41/
-    cp -a /opt/ds41-sglang-staging/. /usr/local/lib/python3.10/dist-packages/sglang/
-    rm -r /opt/ds41-c7-staging /opt/ds41-sglang-staging
+    bash /opt/sglang-hcu-build/docker/build-in-container.sh
+    rm -rf /opt/sglang-hcu-build /opt/sglang-hcu-vendor-wheel
 
 %runscript
     exec python3 /opt/ds41/bin/entrypoint.py "$@"

@@ -4,7 +4,6 @@ if (( $# < 3 )); then
     echo "Usage: $0 IMAGE {p|d|pdroute|verify|version} RUNTIME_DIR [arguments...]" >&2
     exit 2
 fi
-repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 image=$(readlink -f "$1")
 role=$2
 runtime=$3
@@ -18,9 +17,6 @@ mkdir -p "$runtime"/{experiment,home,cache,tmp}
 runtime=$(readlink -f "$runtime")
 binds=(--bind "$runtime:/run/ds41" --bind "$runtime/experiment:/experiment"
        --bind "$runtime/home:/pd-home" --bind "$runtime/cache:/pd-cache" --bind "$runtime/tmp:/pd-tmp")
-if [[ ${DS41_EMBEDDED:-0} != 1 ]]; then
-    binds+=(--bind "$repo/runtime/ds41:/opt/ds41:ro")
-fi
 if [[ $role == p || $role == d || ${DS41_VERIFY_MODEL:-0} == 1 || ( $role == pdroute && -n ${MODEL_DIR:-} ) ]]; then
     : "${MODEL_DIR:?Set MODEL_DIR to the matching existing checkpoint}"
     model=$(readlink -f "$MODEL_DIR")

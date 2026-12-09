@@ -4,4 +4,6 @@ deploy.env
 *.sif
 *.sif.sha256
 *.bundle
+*.whl
+*.so
 
