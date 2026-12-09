@@ -1,0 +1,14 @@
+{
+  "candidate_revision": "sha256:70a1b0b3c7fdaab218fb7920b054369e5ab29f9ef52c9c8099c645adf7968e7b",
+  "plugin_sha256": "aa4c85cf7d04fb0c7deacea07c5084b9efebc73fcecb675e7dea853ccffccee6",
+  "policy_sha256": "5fa69f668ba0a1106fde944215ddb66986d4a1ca3cefc1553222d9a552a540c3",
+  "controls": "/experiment/moe-fullslot-20261201/d-workspace-e2e/controls",
+  "event_free_steady_state": true,
+  "workspace_fix": {
+    "mechanism": "shared49 capacity, native48 and D49 invocation prefix shapes preserved",
+    "source_file": "overlay-p/subchain_entry.py",
+    "sha256": "7f760a35b0be5d50765a13b1e221dc79e6d424e57c8fe9dea71e30015abea9a1",
+    "original_D_plugin_unchanged": true
+  },
+  "suffix_equivalence": "Continue separate investigation; not certified by timing or first-token agreement"
+}

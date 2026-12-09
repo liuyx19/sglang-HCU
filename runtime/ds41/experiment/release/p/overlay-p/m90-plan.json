@@ -1,0 +1,29 @@
+{
+  "attention_mhc": {
+    "0:4096": "preserve",
+    "1:4096": "preserve",
+    "14:4096": "preserve",
+    "20:4096": "preserve",
+    "*:3962": "preserve",
+    "*:3828": "preserve",
+    "20:3962": "preserve",
+    "20:3828": "preserve"
+  },
+  "witness": [
+    0,
+    [
+      4096
+    ],
+    true
+  ],
+  "capacity": {
+    "minimum": 788,
+    "bands": [
+      736,
+      768,
+      768,
+      768,
+      788
+    ]
+  }
+}

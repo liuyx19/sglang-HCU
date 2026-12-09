@@ -1,0 +1,10 @@
+{
+  "experiment/release/p/serve-p.sh": {
+    "change": "Parameterize the original NUMA tokenizer CPU list; preserve the retained model flags",
+    "sha256": "70c9ea3bffa041145dd72f5d60a14ab49c1e7abd5c6fc2c51749ea2aa3a785e4"
+  },
+  "experiment/release/d/serve-d.sh": {
+    "change": "Parameterize the original NUMA tokenizer CPU list; preserve the retained model flags",
+    "sha256": "fa63850c1a247e4fb8ea5c819ba4de2cb292d8bfbc2559946d78bfc136e632fd"
+  }
+}

@@ -1,0 +1,2902 @@
+[
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 3296,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 800,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 3304,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 792,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 2944,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 1152,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 3664,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 432,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 3021,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 65536,
+    "key_rows": 65536,
+    "query_rows": 1075,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.7293601036071777
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 2197,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 1899,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 2203,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 1893,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 1963,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 170,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 2443,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 1653,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 2014,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 20,
+    "context": 98304,
+    "key_rows": 98304,
+    "query_rows": 68,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.1907973289489746
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3323,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 639,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3332,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 630,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 2969,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 993,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3695,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 267,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3046,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 916,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3323,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 639,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3332,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 630,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 2969,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 993,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3695,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 267,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3046,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 8,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 916,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3323,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 639,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3332,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 630,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 2969,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 993,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3695,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 267,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 3046,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 14,
+    "context": 130000,
+    "key_rows": 65000,
+    "query_rows": 916,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8400015830993652
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3296,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 800,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3304,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 792,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 2944,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 1152,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3664,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 432,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3021,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 2,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 1075,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3296,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 800,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3304,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 792,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 2944,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 1152,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3664,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 432,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3021,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 8,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 1075,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3296,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 800,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3304,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 792,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 2944,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 1152,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3664,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 432,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 3021,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 14,
+    "context": 131072,
+    "key_rows": 65536,
+    "query_rows": 1075,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 0.8225603103637695
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1648,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 800,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1652,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 792,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1472,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1152,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1832,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 432,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1510,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 20,
+    "context": 131072,
+    "key_rows": 131072,
+    "query_rows": 1076,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6046371459960938
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2636,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1460,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2643,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1453,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2355,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1741,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2931,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1165,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2417,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 2,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1679,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2636,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1460,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2643,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1453,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2355,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1741,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2931,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1165,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2417,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 8,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1679,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2636,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1460,
+    "splits": 8,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2643,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1453,
+    "splits": 8,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2355,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1741,
+    "splits": 8,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2931,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1165,
+    "splits": 8,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 2417,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 14,
+    "context": 163840,
+    "key_rows": 81920,
+    "query_rows": 1679,
+    "splits": 8,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.044480800628662
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 1318,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 142,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 1321,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 133,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 1177,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 565,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 1465,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 1166,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 1208,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 20,
+    "context": 163840,
+    "key_rows": 163840,
+    "query_rows": 472,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 2.133439064025879
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2197,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1899,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2203,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1893,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1963,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 170,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2443,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1653,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2014,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 2,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 68,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2197,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1899,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2203,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1893,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1963,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 170,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2443,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1653,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2014,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 8,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 68,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2197,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1899,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2203,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1893,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1963,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 170,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2443,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 1653,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 2014,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 14,
+    "context": 196608,
+    "key_rows": 98304,
+    "query_rows": 68,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.2281584739685059
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 1098,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 802,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 1101,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 793,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 981,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 172,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 1221,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 433,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 1007,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 20,
+    "context": 196608,
+    "key_rows": 196608,
+    "query_rows": 68,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 2.5283966064453125
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1883,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 330,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1888,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 320,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1682,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 732,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 2094,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 2002,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1726,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 2,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 644,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1883,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 330,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1888,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 320,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1682,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 732,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 2094,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 2002,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1726,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 8,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 644,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1883,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 330,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1888,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 320,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1682,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 732,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 2094,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 2002,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 1726,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 14,
+    "context": 229376,
+    "key_rows": 114688,
+    "query_rows": 644,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.4947986602783203
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 941,
+    "splits": 2,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 332,
+    "splits": 2,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 944,
+    "splits": 2,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 320,
+    "splits": 2,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 841,
+    "splits": 2,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 732,
+    "splits": 2,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 1047,
+    "splits": 2,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 955,
+    "splits": 2,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 863,
+    "splits": 2,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 20,
+    "context": 229376,
+    "key_rows": 229376,
+    "query_rows": 644,
+    "splits": 2,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 3.1353588104248047
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1661,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 506,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1666,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 496,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1484,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 860,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1847,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 134,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1523,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 2,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 782,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1661,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 506,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1666,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 496,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1484,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 860,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1847,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 134,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1523,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 8,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 782,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1661,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 506,
+    "splits": 4,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1666,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 496,
+    "splits": 4,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1484,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 860,
+    "splits": 4,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1847,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 134,
+    "splits": 4,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 1523,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 14,
+    "context": 260000,
+    "key_rows": 130000,
+    "query_rows": 782,
+    "splits": 4,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 1.6914377212524414
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 830,
+    "splits": 2,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 508,
+    "splits": 2,
+    "expected_ranks": [
+      0
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 833,
+    "splits": 2,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 496,
+    "splits": 2,
+    "expected_ranks": [
+      1,
+      2
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 742,
+    "splits": 2,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 118,
+    "splits": 2,
+    "expected_ranks": [
+      3,
+      5,
+      6
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 923,
+    "splits": 2,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 136,
+    "splits": 2,
+    "expected_ranks": [
+      4
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 761,
+    "splits": 2,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  },
+  {
+    "layer": 20,
+    "context": 260000,
+    "key_rows": 260000,
+    "query_rows": 23,
+    "splits": 2,
+    "expected_ranks": [
+      7
+    ],
+    "whole_layer_paired_savings_ms": 3.5476016998291016
+  }
+]

@@ -1,0 +1,19 @@
+Bootstrap: localimage
+From: @BASE_SIF@
+
+%labels
+    org.opencontainers.image.title SGLang-ds41-gfx936-megamoe
+    org.opencontainers.image.version ds41-gfx936-megamoe
+
+%files
+    ds41 /opt/ds41-c7-staging
+    sglang /opt/ds41-sglang-staging
+
+%post
+    cp -a /opt/ds41-c7-staging/. /opt/ds41/
+    cp -a /opt/ds41-sglang-staging/. /usr/local/lib/python3.10/dist-packages/sglang/
+    rm -r /opt/ds41-c7-staging /opt/ds41-sglang-staging
+
+%runscript
+    exec python3 /opt/ds41/bin/entrypoint.py "$@"
+

@@ -1,0 +1,33 @@
+{
+  "b1": [
+    {
+      "ratio": 1,
+      "width": 229376,
+      "rows": 4096,
+      "step": 1504,
+      "case": "c1-229k"
+    },
+    {
+      "ratio": 2,
+      "width": 114688,
+      "rows": 4096,
+      "step": 2240,
+      "case": "c2-229k"
+    },
+    {
+      "ratio": 1,
+      "width": 260000,
+      "rows": 3828,
+      "step": 1344,
+      "case": "c1-tail260"
+    },
+    {
+      "ratio": 1,
+      "width": 98304,
+      "rows": 4096,
+      "step": 2624,
+      "case": "c1-98k"
+    }
+  ],
+  "b3": true
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if (( $# < 1 || $# > 2 )); then
+    echo "Usage: $0 {p|d|pdroute} [deploy.env]" >&2
+    exit 2
+fi
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+role=$1
+config=${2:-"$here/deploy.env"}
+[[ -r "$config" ]] || { echo "Missing $config" >&2; exit 2; }
+set -a
+source "$config"
+set +a
+: "${BASE_SIF:?}" "${RUNTIME_BASE:?}" "${P_IP:?}" "${D_IP:?}"
+bootstrap=${BOOTSTRAP_PORT:-9998}
+p_port=${P_PORT:-31000}
+d_port=${D_PORT:-31000}
+case "$role" in
+    p)
+        args=(--host-ip "$P_IP" --interface "${P_INTERFACE:-eno1}" --hcas "${P_HCAS:?}"
+              --port "$p_port" --bootstrap-port "$bootstrap")
+        if [[ -n ${P_TOKENIZER_CPUS:-} ]]; then args+=(--tokenizer-cpus "$P_TOKENIZER_CPUS"); fi ;;
+    d)
+        args=(--host-ip "$D_IP" --interface "${D_INTERFACE:-eno1}" --hcas "${D_HCAS:?}"
+              --port "$d_port" --bootstrap-port "$bootstrap")
+        if [[ -n ${D_TOKENIZER_CPUS:-} ]]; then args+=(--tokenizer-cpus "$D_TOKENIZER_CPUS"); fi ;;
+    pdroute)
+        args=(--prefill "http://$P_IP:$p_port" --decode "http://$D_IP:$d_port"
+              --host "${ROUTER_HOST:-0.0.0.0}" --port "${ROUTER_PORT:-15888}" --bootstrap-port "$bootstrap"
+              -- --policy round_robin --request-timeout-secs 7200 --prometheus-port "${METRICS_PORT:-9001}") ;;
+    *) echo "Unknown role $role" >&2; exit 2 ;;
+esac
+exec bash "$here/run-sif.sh" "$BASE_SIF" "$role" "$RUNTIME_BASE/$role" "${args[@]}"
+

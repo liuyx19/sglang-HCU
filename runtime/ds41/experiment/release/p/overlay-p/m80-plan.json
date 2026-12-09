@@ -1,0 +1,15 @@
+{
+  "buckets": [
+    3828,
+    3962
+  ],
+  "statistics": {
+    "20:3962": "before-core",
+    "0:4096": "before-output-projection"
+  },
+  "compressed": {
+    "2": 2,
+    "8": 2,
+    "14": 2
+  }
+}

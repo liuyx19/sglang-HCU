@@ -1,0 +1,47 @@
+{
+  "version": "ds41-gfx936-megamoe",
+  "format": "Apptainer SIF",
+  "architecture": "gfx936",
+  "topology": "Two nodes, 8 DCUs per node; Prefill TP8/CP8/EP8 and Decode TP8/DP8/EP8",
+  "model_config_sha256": "10c6c3843b70f6d8bd8c0a1b23f112f004f729f0e05e469e88131f35cb151ced",
+  "model_mount": "/models/ds41",
+  "flashmla_sha256": "118fa2d062b171bb2a5d4defc0e1c74845b6581dacea5de5c1b0c916aaa64237",
+  "measured_dg_plugin_sha256": "fe913d49f16238471c4fba7edc1161770d2a4f6d9f0b6c186721a2c3f1b15fe4",
+  "measured_ttft_ms": {
+    "130000": 1730.100940912962,
+    "260000": 3493.505985941738
+  },
+  "packages": {
+    "sglang": "0.5.18+dtk2604.torch2110.2611121419.g151923.dpsk",
+    "sglang_router": "0.3.2+dtk2604.torch2110.2608272003.ge769cd",
+    "lightop": "0.6.0+dtk2604.torch2110.2611101242.g227573",
+    "megamoe": "0.1+dtk2604.torch2110.2611031637.g91cdff.dpsk",
+    "deepgemm": "2.1.0+dtk2604.torch2110.2611101422.g075573",
+    "flash_mla": "1.2.0+dtk2604.torch2110.2611101151.gb832af",
+    "sgl_kernel": "metadata unavailable",
+    "mooncake": "metadata unavailable"
+  },
+  "base_image": "sglang_dsv41_20261112pd.sif",
+  "weights_in_image": false,
+  "experimental_full_megamoe_included": true,
+  "frozen_service_version": "D+p3+R20+FULL-MEGAMOE-C7+rs-gm05-target",
+  "parent_release": "ttft-a232ce99b6",
+  "parent_sif": {
+    "file": "sglang-ds41-gfx936-ttft-a232ce99b6.sif",
+    "sha256": "ab44dee34b5014fab180386cddf910d16f430e7ff7e68777f8e78df290febba3"
+  },
+  "model_id": "ds41-pd",
+  "model_checkpoint": "DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-wo_a-markov_head-lm_head",
+  "model_metadata_sha256": {
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "context_length": 1048576,
+  "mem_fraction_static": {
+    "prefill": 0.83,
+    "decode": 0.86
+  },
+  "full_megamoe_sha256": "313cb5e0aebd61737685bf134bd8678bb763fd243b868d4af2dec0624bfde001",
+  "frozen_service_plan_sha256": "4191cb9d2a687303e9ae494c4299bfbf534b0dc71880b922c1f11786ee334f8e",
+  "packaged_plan_sha256": "96da9a8bd7d100dfb358d5ee37af72a059fc0c0559cac40820e432c38fa42c9c",
+  "measurement_scope": "Previously retained service, not a new repository/image deployment measurement"
+}

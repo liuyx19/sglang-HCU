@@ -1,0 +1,146 @@
+[
+  {
+    "context": 32768,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap",
+    "output_ms": 2.1722359657287598
+  },
+  {
+    "context": 65536,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 1.9760799407958984
+  },
+  {
+    "context": 98304,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 1.596398115158081
+  },
+  {
+    "context": 131072,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective",
+    "output_ms": 1.0283185243606567
+  },
+  {
+    "context": 163840,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap",
+    "output_ms": 1.4935979843139648
+  },
+  {
+    "context": 196608,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective",
+    "output_ms": 0.9659186601638794
+  },
+  {
+    "context": 229376,
+    "layer": 0,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 1.4660794734954834
+  },
+  {
+    "context": 130000,
+    "layer": 0,
+    "rows": 3962,
+    "owner": 0,
+    "layout": "paged-collective-overlap",
+    "output_ms": 2.0496795177459717
+  },
+  {
+    "context": 260000,
+    "layer": 0,
+    "rows": 3828,
+    "owner": 0,
+    "layout": "paged-collective",
+    "output_ms": 1.0956796407699585
+  },
+  {
+    "context": 32768,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap",
+    "output_ms": 2.150157928466797
+  },
+  {
+    "context": 65536,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 2.073439121246338
+  },
+  {
+    "context": 98304,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 1.6528019905090332
+  },
+  {
+    "context": 131072,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 1.8416016101837158
+  },
+  {
+    "context": 163840,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 1.395998477935791
+  },
+  {
+    "context": 196608,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective",
+    "output_ms": 1.534719467163086
+  },
+  {
+    "context": 229376,
+    "layer": 1,
+    "rows": 4096,
+    "owner": 0,
+    "layout": "paged-collective-overlap-16",
+    "output_ms": 2.149115562438965
+  },
+  {
+    "context": 130000,
+    "layer": 1,
+    "rows": 3962,
+    "owner": 0,
+    "layout": "paged-collective-overlap",
+    "output_ms": 2.135441541671753
+  },
+  {
+    "context": 260000,
+    "layer": 1,
+    "rows": 3828,
+    "owner": 0,
+    "layout": "paged-collective-overlap",
+    "output_ms": 2.4172019958496094
+  }
+]

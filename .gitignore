@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+deploy.env
+*.sif
+*.sif.sha256
+*.bundle
+

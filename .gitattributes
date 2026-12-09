@@ -1,0 +1,6 @@
+* -text
+*.md text eol=lf
+*.sh text eol=lf
+*.def text eol=lf
+deploy.env.example text eol=lf
+
