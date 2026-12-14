@@ -25,11 +25,13 @@ def sparse_attention(native,backend,cache,core,batch,layer,ratio,**inputs):
     if (batch.forward_mode != ForwardMode.EXTEND or not backend.is_dsv41 or
             core.request_window_layout is not None or cache.swa_indices is not None or
             cache.swa_window_size!=128 or backend.forward_metadata.late_layer_tail is not None or
-            any(hint is None or len(hint)!=1 for hint in hints) or
+            any(hint is None or not len(hint) for hint in hints) or len({len(hint) for hint in hints})!=1 or lengths is None or
             indices.shape!=(q.shape[0],1,640) or lengths.shape!=(q.shape[0],) or
             q.shape[1:]!=(64,512) or not q.is_cuda or torch.cuda.is_current_stream_capturing()):
         return native(**inputs)
-    prefix,extent,total = (int(hint[0]) for hint in hints)
+    if not all(int(p)>=1024 and int(n)>0 and int(n)%8==0 and int(p)+int(n)==int(t) for p,n,t in zip(*hints)):
+        return native(**inputs)
+    prefix,extent,total = (sum(map(int,hint)) for hint in hints)
     parallel = get_parallel()
     # Positional SWA is exactly 128 and the compressed prefix exactly 512.
     # A divisible CP8 chunk has no synthetic query rows.
@@ -44,6 +46,8 @@ def sparse_attention(native,backend,cache,core,batch,layer,ratio,**inputs):
             print('R14_M16_INVALID_LENGTH',total,layer,parallel.attn_cp_rank,q.shape[0],flush=True)
             return native(**inputs)
         reference = native(**inputs)
+    import stack_evidence as evidence
+    if evidence.folder:evidence.hit("full-width",layer,len(hints[0]),extent)
     inputs['topk_length'] = None
     result = native(**inputs)
     if diagnostic:

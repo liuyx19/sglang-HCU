@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 if (( $# < 3 )); then
     echo "Usage: $0 IMAGE {p|d|pdroute|verify|version} RUNTIME_DIR [arguments...]" >&2
     exit 2
@@ -31,6 +32,22 @@ elif [[ -d /usr/local/hyhal ]]; then
     binds+=(--bind "$host_hyhal:/opt/hyhal:ro" --bind "$host_hyhal:/usr/local/hyhal:ro")
 fi
 unset APPTAINER_BIND APPTAINER_BINDPATH SINGULARITY_BIND SINGULARITY_BINDPATH
+if [[ -n "${X449E_SOURCE:-}" ]]; then
+    src=$(realpath -e "$X449E_SOURCE")
+    [[ -f "$src/runtime/ds41/manifest.json" && -f "$src/python/sglang/__init__.py" ]] ||
+        { echo "Incomplete X449E checkout" >&2; exit 2; }
+    [[ -f "$src/python/sglang/srt/rust_extensions/_server.cpython-310-x86_64-linux-gnu.so" ]] ||
+        { echo "Run deploy/fetch.py with --source to install the native files" >&2; exit 2; }
+    binds+=(--bind "$src/runtime/ds41:/opt/ds41:ro"
+            --bind "$src/python/sglang:/usr/local/lib/python3.10/dist-packages/sglang:ro")
+fi
+for dev in /dev/kfd /dev/dri /dev/infiniband /dev/shm /run/udev; do
+    if [[ -e "$dev" ]]; then binds+=(--bind "$dev:$dev"); fi
+done
+if [[ "$role" == p || "$role" == d ]]; then
+    devices=$(printenv HIP_VISIBLE_DEVICES || printenv ROCR_VISIBLE_DEVICES || printenv CUDA_VISIBLE_DEVICES || echo 0,1,2,3,4,5,6,7)
+    export APPTAINERENV_HIP_VISIBLE_DEVICES="$devices" APPTAINERENV_CUDA_VISIBLE_DEVICES="$devices"
+fi
 cd "$runtime"
-exec apptainer exec --pwd /run/ds41 --rocm --cleanenv --no-home --no-mount hostfs     --env "DS41_FUSION_PROOF=${DS41_FUSION_PROOF:-0}" "${binds[@]}" "$image"     python3 /opt/ds41/bin/entrypoint.py "$role" "$@"
-
+exec apptainer exec --pwd /run/ds41 --cleanenv --containall --no-mount hostfs,bind-paths \
+    "${binds[@]}" "$image" python3 /opt/ds41/bin/entrypoint.py "$role" "$@"

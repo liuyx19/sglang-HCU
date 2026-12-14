@@ -23,8 +23,10 @@ def plans():
 
 def request(batch):
     ids = getattr(batch, 'rids', None)
-    if not ids or len(ids) != 1:
+    if not ids:
         return '', False, False
+    if len(ids)>1:
+        return '', DEFAULT and not any(r.startswith((TRIAL,AUDIT)) for r in ids), False
     rid = ids[0]
     audit = bool(NONCE and rid.startswith(AUDIT) and '-m80-audit-' in rid)
     tagged = bool(NONCE and rid.startswith(TRIAL))
@@ -37,7 +39,7 @@ def eligible(batch, tensor):
     from sglang.srt.runtime_context import get_parallel
 
     prefixes = getattr(batch, 'extend_prefix_lens_cpu', None)
-    return (prefixes is not None and len(prefixes) == 1
+    return (prefixes is not None and len(prefixes) > 0
             and batch.forward_mode.is_context_parallel_extend()
             and tensor.is_cuda and tensor.dtype == torch.bfloat16
             and not torch.cuda.is_current_stream_capturing()
@@ -63,7 +65,7 @@ def use_bucket(layer, rows, positions, batch):
 
     rid, enabled, audit = request(batch)
     shape = rows.shape[0]
-    fit = (shape in plans()['buckets'] and layer.layer_id <= 20
+    fit = (shape >= 1024 and ((shape+511)//512*512-shape)*12 <= shape and shape%512 != 0 and layer.layer_id <= 20
            and rows.ndim == 3 and rows.shape[1:] == (64, 512) and rows.is_contiguous()
            and positions.shape == (shape,) and positions.is_contiguous()
            and positions.dtype == torch.int64 and eligible(batch, rows))
@@ -78,11 +80,13 @@ def project(layer, inputs, positions, batch, audit):
     import torch
     import scnet_module_replay_entry as replay
 
+    import stack_evidence as evidence
+    if evidence.folder:evidence.hit("woa",layer.layer_id,len(inputs))
     angular = positions, torch.view_as_real(layer.freqs_cis)
     weight = layer.wo_a
     with replay.projection_mode(layer):
         encoded = padded_projection()(inputs, weight.weight, weight.weight_scale, 8, 1024,
-                                      angular=angular, bucket=4096)[:inputs.shape[0]]
+                                      angular=angular, bucket=(inputs.shape[0]+511)//512*512)[:inputs.shape[0]]
     if audit and layer.layer_id in (0, 2, 8, 14, 20):
         from sglang.kernels.ops.attention.dsv4 import fused_rope_inplace
         from sglang.srt.layers.quantization import w8a8_int8
@@ -138,7 +142,7 @@ class DeferredStatistics:
 def statistics(ops, layer, batch, residual, inherited):
     rid, enabled, audit = request(batch)
     markers = plans()['statistics']
-    marker = markers.get(f'{layer.layer_id}:{residual.shape[0]}')
+    marker = markers.get(f'{layer.layer_id}:{residual.shape[0]}', 'before-output-projection' if layer.layer_id==0 else 'before-core' if layer.layer_id==20 else None)
     scoped = (DeferredStatistics(ops, layer, batch, residual, marker, audit)
               if enabled and inherited is None and marker is not None and eligible(batch, residual) else None)
     if scoped is None:
@@ -167,7 +171,11 @@ def write_extra(pool, layer, latent, freqs, slots):
 
     source = SOURCE.get()
     select = plans()['compressed'].get(str(layer.layer_id))
-    if (source is None or select is None or latent.shape != (16384, 512)
+    if (source is None or select is None or latent.ndim != 2 or not latent.shape[0] or latent.shape[1]!=512
+            or freqs.dtype not in (torch.float32,torch.complex64)
+            or freqs.numel()*freqs.element_size()!=latent.shape[0]*64*4
+            or slots.numel()!=latent.shape[0] or slots.dtype not in (torch.int32,torch.int64)
+            or freqs.device!=latent.device or slots.device!=latent.device
             or not latent.is_contiguous() or not eligible(source[0], latent)
             or type(pool).__name__ != 'CpCacheLayerSplitDeepSeekV4TokenToKVPool'
             or not pool._owns_extra_key_layer_id(layer.layer_id)

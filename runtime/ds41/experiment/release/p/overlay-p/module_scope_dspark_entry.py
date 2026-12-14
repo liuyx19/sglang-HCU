@@ -25,6 +25,8 @@ def install():
 
 
 install()
+from xp_prefill import install_track
+install_track()
 
 
 if __name__ == '__main__':

@@ -9,7 +9,7 @@ import struct
 import torch
 
 
-ROWS = (3828, 3962, 4096)
+
 RECORD = struct.Struct('<5Q')
 BASE = 64
 STRIDE = 64
@@ -35,7 +35,7 @@ def tally(rank, field):
 
 def apply(native, workspace, rank, tokens, hidden, intermediate, x, limit, rows,
           *, expect_m, output, scales):
-    eligible = (tokens in ROWS and hidden == 5120 and intermediate == 2304
+    eligible = (tokens > 0 and hidden == 5120 and intermediate == 2304
                 and workspace.num_experts == 384 and workspace.num_topk == 6
                 and workspace.group.size() == 8)
     if not eligible:

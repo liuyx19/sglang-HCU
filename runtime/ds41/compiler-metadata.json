@@ -1,0 +1,80 @@
+{
+  "scope": "compiler URL userinfo only",
+  "code_sections_verified": true,
+  "verified": [
+    {
+      "path": "opt/ds41/experiment/flashmla-flow-20261203/suite-732acb52ab/rescale-fragments/candidate.so",
+      "origin_sha256": "118fa2d062b171bb2a5d4defc0e1c74845b6581dacea5de5c1b0c916aaa64237",
+      "sha256": "de0371ee961c860492edc993faeda1d51f5f95c163bf5934e23eaeb7b8e65248",
+      "sections": [
+        [
+          0,
+          26432,
+          23172,
+          "a3d60f5ffd649c5ec4c562f99baa58cc3e7ab22ed8c9c1ad593f7d2724f16519"
+        ],
+        [
+          0,
+          49604,
+          27,
+          "dc68e06d53b0a1e78b2011d8bb692f976bc3085fd6a86fb5fb9601d576385daf"
+        ],
+        [
+          0,
+          49632,
+          13,
+          "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+        ],
+        [
+          0,
+          49648,
+          1024,
+          "c171c82e436847134443e32c4e1dcd85c7c1a03debd1688f6f4eb7feecebd7d3"
+        ],
+        [
+          57344,
+          63488,
+          418536,
+          "b6e733795f3236df2c625c1561e5e0ae6b0f6dd4e77e186210582da50222d195"
+        ]
+      ]
+    },
+    {
+      "path": "opt/ds41/experiment/fused-moe-dcu-20261209/general-prefill-v1/general-four-s4b-flashmla-e0f050e3-20261211/flashmla/candidate.so",
+      "origin_sha256": "5ef33041dd8c73510b3bc2bde107176f362d887cabe47de03208c1166fae0b3e",
+      "sha256": "03abaee2edb77cc3dd537890ed6c000e9516216874c918d304e72717854ec4bf",
+      "sections": [
+        [
+          0,
+          32880,
+          30180,
+          "e8d33a2800e34fcc66d6ad654c7f970a46ead187e8211fd5131746e4d60a7d2a"
+        ],
+        [
+          0,
+          63060,
+          27,
+          "2f273cb77b6f9420980a0b05d1ba75dd3a5a3a640eff763d8a42fffe356f8c38"
+        ],
+        [
+          0,
+          63088,
+          13,
+          "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+        ],
+        [
+          0,
+          63104,
+          1168,
+          "c43d87ab0c66dc3413f4f13a189394d06c693d25202afd6f70322c3fa85d6a01"
+        ],
+        [
+          73728,
+          85504,
+          517864,
+          "1b5f95277c09424f15306e2a3c6e8b9b5535f07d4d958b8235ff8a55e0276993"
+        ]
+      ]
+    }
+  ]
+}

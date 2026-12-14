@@ -11,17 +11,20 @@ template<int D> __device__ __forceinline__ void pack_rows(
         reinterpret_cast<V8*>(dst)[((r/16*(D/32)+k8/4)*4+k8%4)*16+r%16]=value;
     }
 }
-template<int D, int N, int MT, int NT>
+template<int D, int N, int MT, int NT,bool SingleTask=false>
 __device__ __forceinline__ void shared_projection(const char* x, const float* xs,
         const char* w,const float* ws,bhalf_t* y,int rows,bhalf_t* raw=nullptr,int logical_task=-1) {
     using V8=vec<char,8>; using V4=vec<int,4>;
     const int lane=threadIdx.x%64;
-    const int wave=logical_task<0?(blockIdx.x*blockDim.x+threadIdx.x)/64:logical_task*4+threadIdx.x/64;
-    const int stride=logical_task<0?gridDim.x*blockDim.x/64:4;
+    static_assert(!SingleTask || N%(NT*16*4)==0);
+    const int wave=SingleTask?logical_task*4+threadIdx.x/64:logical_task<0?(blockIdx.x*blockDim.x+threadIdx.x)/64:logical_task*4+threadIdx.x/64;
+    const int stride=SingleTask?1:logical_task<0?gridDim.x*blockDim.x/64:4;
     const int nt=N/(NT*16);
-    const int tile_end=logical_task<0?((rows+16*MT-1)/(16*MT))*nt:min(((rows+16*MT-1)/(16*MT))*nt,(logical_task+1)*4);
+    const int tile_end=SingleTask?wave+1:logical_task<0?((rows+16*MT-1)/(16*MT))*nt:min(((rows+16*MT-1)/(16*MT))*nt,(logical_task+1)*4);
     for(int tile=wave;tile<tile_end;tile+=stride){
-        const int m0=(tile/nt)*(MT*16),n0=(tile%nt)*NT;
+        // Each wave owns one task/panel. Broadcast its uniform coordinates.
+        const int m0=__builtin_amdgcn_readfirstlane((tile/nt)*(MT*16));
+        const int n0=__builtin_amdgcn_readfirstlane((tile%nt)*NT);
         V4 sum[MT][NT]={};
 
         constexpr int StageK=8, Banks=1;
@@ -45,32 +48,284 @@ __device__ __forceinline__ void shared_projection(const char* x, const float* xs
                 for(int s=0;s<StageK;s++)pending[s]=input[(base+StageK+s)*64];
             }
             __builtin_amdgcn_sched_barrier(0);
+
+            static_assert(StageK==8 && NT==8 && MT==4 && uint64_t(D)*N<=0x7fffffffu);
+            using Wide=vec<int,4>;using Sixteen=vec<char,16>;
+            Wide ring[8];
+            const int wp=__builtin_amdgcn_readfirstlane(((n0/NT)*(D/32)+base)*4*64*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[0],wp+((0)*4+0)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[1],wp+((0)*4+1)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[2],wp+((0)*4+2)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[3],wp+((0)*4+3)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[4],wp+((1)*4+0)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[5],wp+((1)*4+1)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[6],wp+((1)*4+2)*64*16,lane*16);
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[7],wp+((1)*4+3)*64*16,lane*16);
+            __builtin_amdgcn_sched_barrier(0);
             #pragma unroll 1
-            for(int sk=0;sk<StageK;sk++){
-                int k=base+sk;V8 a[MT],b[NT];
+            for(int unit=0;unit<StageK-2;unit+=2){
+
+              {
+                V8 a[MT];
                 #pragma unroll
-                for(int m=0;m<MT;m++)a[m]=cache[((current*StageK+sk)*4+m)*64+lane];
-            if constexpr(true){
-                #pragma unroll
-                for(int pair=0;pair<NT/2;pair++){
-                    int pos=(((n0/NT)*(D/32)+k)*(NT/2)+pair)*64+lane;
-                    using Wide=vec<uint32_t,4>;using Sixteen=vec<char,16>;
-                    Wide word=reinterpret_cast<const Wide*>(w)[pos];
-                    Sixteen v=__builtin_bit_cast(Sixteen,word);
-                    b[2*pair]=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
-                    b[2*pair+1]=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                for(int m=0;m<MT;m++)a[m]=cache[((current*StageK+unit+0)*4+m)*64+lane];
+                __builtin_amdgcn_sched_barrier(0);
+
+                {
+                    constexpr int pair=0;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[0]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
                 }
-            }else{
-            #pragma unroll
-            for(int n=0;n<NT;n++){
-                b[n]=reinterpret_cast<const V8*>(w)[(((n0/NT)*(D/32)+k)*NT+n)*64+lane];
-            }
-            }
-            #pragma unroll
-            for(int m=0;m<MT;m++){
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[0],wp+((unit+2)*4+0)*64*16,lane*16);
+
+                {
+                    constexpr int pair=1;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[1]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[1],wp+((unit+2)*4+1)*64*16,lane*16);
+
+                {
+                    constexpr int pair=2;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[2]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[2],wp+((unit+2)*4+2)*64*16,lane*16);
+
+                {
+                    constexpr int pair=3;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[3]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[3],wp+((unit+2)*4+3)*64*16,lane*16);
+              }
+
+              {
+                V8 a[MT];
                 #pragma unroll
-                for(int n=0;n<NT;n++)sum[m][n]=mmac<char>(a[m],b[n],sum[m][n]);
+                for(int m=0;m<MT;m++)a[m]=cache[((current*StageK+unit+1)*4+m)*64+lane];
+                __builtin_amdgcn_sched_barrier(0);
+
+                {
+                    constexpr int pair=0;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[4]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[4],wp+((unit+3)*4+0)*64*16,lane*16);
+
+                {
+                    constexpr int pair=1;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[5]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[5],wp+((unit+3)*4+1)*64*16,lane*16);
+
+                {
+                    constexpr int pair=2;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[6]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[6],wp+((unit+3)*4+2)*64*16,lane*16);
+
+                {
+                    constexpr int pair=3;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[7]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+            buffer_load_reg_dwordx4_w4a8<true,char>(w,ring[7],wp+((unit+3)*4+3)*64*16,lane*16);
+              }
             }
+            { constexpr int unit=StageK-2;
+
+              {
+                V8 a[MT];
+                #pragma unroll
+                for(int m=0;m<MT;m++)a[m]=cache[((current*StageK+unit+0)*4+m)*64+lane];
+                __builtin_amdgcn_sched_barrier(0);
+
+                {
+                    constexpr int pair=0;
+                    vmcnt_only_wait(7);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[0]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+
+                {
+                    constexpr int pair=1;
+                    vmcnt_only_wait(6);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[1]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+
+                {
+                    constexpr int pair=2;
+                    vmcnt_only_wait(5);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[2]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+
+                {
+                    constexpr int pair=3;
+                    vmcnt_only_wait(4);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[3]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+              }
+
+              {
+                V8 a[MT];
+                #pragma unroll
+                for(int m=0;m<MT;m++)a[m]=cache[((current*StageK+unit+1)*4+m)*64+lane];
+                __builtin_amdgcn_sched_barrier(0);
+
+                {
+                    constexpr int pair=0;
+                    vmcnt_only_wait(3);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[4]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+
+                {
+                    constexpr int pair=1;
+                    vmcnt_only_wait(2);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[5]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+
+                {
+                    constexpr int pair=2;
+                    vmcnt_only_wait(1);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[6]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+
+                {
+                    constexpr int pair=3;
+                    vmcnt_only_wait(0);
+                    Sixteen v=__builtin_bit_cast(Sixteen,ring[7]);
+                    V8 b0=__builtin_shufflevector(v,v,0,1,2,3,4,5,6,7);
+                    V8 b1=__builtin_shufflevector(v,v,8,9,10,11,12,13,14,15);
+                    #pragma unroll
+                    for(int m=0;m<MT;m++){
+                        sum[m][2*pair]=mmac<char>(a[m],b0,sum[m][2*pair]);
+                        sum[m][2*pair+1]=mmac<char>(a[m],b1,sum[m][2*pair+1]);
+                    }
+                    __builtin_amdgcn_sched_barrier(0);
+                }
+              }
             }
             if(base+StageK<D/32){
                 if constexpr(Banks==1)__syncthreads();
@@ -168,13 +423,23 @@ __device__ __noinline__ void shared_activation(const Args &a,int logical_group=-
                     vals[p]|=uint32_t(uint8_t(q))<<(j*8);
                 }
             }
+            // Four lanes hold interleaved columns on the same row.
+            // First move the correct 16-column half across the upper part bit.
+            // Then exchange the remaining 2x16-bit fragments with the opposite parity.
+            const bool upper=(part&2)!=0,odd=(part&1)!=0;
+            const uint32_t received=__shfl_xor(upper?vals[0]:vals[1],32,64);
+            const uint32_t a0=upper?received:vals[0],a1=upper?vals[1]:received;
+            const uint32_t left=(a0&65535u)|(a1<<16);
+            const uint32_t right=(a0>>16)|(a1&0xffff0000u);
+            const uint32_t own=odd?right:left;
+            const uint32_t other=__shfl_xor(odd?left:right,16,64);
+            const uint32_t even=odd?other:own,uneven=odd?own:other;
             vec<char,8> out;
             #pragma unroll
-            for(int j=0;j<4;j++){
-                const uint32_t a0=__shfl(vals[0],r+j*16,64);
-                const uint32_t a1=__shfl(vals[1],r+j*16,64);
-                const uint32_t pair=(part<2?a0:a1)>>(16*(part%2));
-                out[j]=char(pair);out[j+4]=char(pair>>8);
+            for(int j=0;j<4;++j){
+                int byte=2*(j&1)+(j>>1);
+                out[2*j]=char(even>>(8*byte));
+                out[2*j+1]=char(uneven>>(8*byte));
             }
             if(row<a.tokens)reinterpret_cast<vec<char,8>*>(a.sq)[(group*(I/32)+k)*64+lane]=out;
         }

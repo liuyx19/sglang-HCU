@@ -111,597 +111,370 @@ __forceinline__ __device__ void  gemm_nt_marlin_prefill_w4a8(
     const int bidx
 
     ) {
-
-        constexpr int n_loop_num = N_LOOP_NUM;
-        
-    const int size_k = (SIZE_K == 0) ? seqlen_A_stride : SIZE_K;
-    const int k_loop_count = size_k / 128;
-
-    int lane_id = threadIdx.x & 63;
-    int row_id = lane_id % 16;
-    int col_id = lane_id / 16;
-    constexpr int MFMA_M = 16;
-    constexpr int MFMA_N = 16;
-    constexpr int MFMA_K = 32;
-    constexpr int READ_K = 64;
-    constexpr int warp_k_num = BLOCK_K / WARP_K;
-    constexpr int warp_n_num = BLOCK_N / WARP_N;
-    int warp_k_id = warp_id % warp_k_num;
-    int warp_n_id = (warp_id / warp_k_num) % warp_n_num;
-    int warp_m_id = warp_id / (warp_k_num * warp_n_num);
-
-    const int size_n = scale_B_stride_e;
-
-    const int stage_offset = warp_k_num * WARP_K;
-    const int stage_offset_b = warp_k_num * (WARP_K / 2 ) * size_n;
-    const int lds_stage_offset = BLOCK_M * WARP_K;
-    const int lds_m_offset = warp_m_id * WARP_M * WARP_K;
-
-    constexpr int A_LOAD_GROUPS = 4 / warp_n_num;
-    constexpr int VECTOR_A_GROUPS = BLOCK_M / (WARP_NUM * 16) > 0 ? BLOCK_M / (WARP_NUM * 16) : 1;
-    constexpr int A_PREFETCH_COUNT = VECTOR_A ? 2 * VECTOR_A_GROUPS :
-        2 * (WARP_M / MFMA_M) * (WARP_K / READ_K) * A_LOAD_GROUPS;
-    static_assert(!VECTOR_A || BLOCK_M % (WARP_NUM * 16) == 0);
-    constexpr bool FORCE_B_DESCRIPTOR = !(BLOCK_M == 64 && BLOCK_N == 128 && N_LOOP_NUM == 4);
-    int g_row_A[WARP_M / MFMA_M][A_LOAD_GROUPS];
-    int g_row_B[WARP_N / MFMA_N];
-    int g_row_A_vector[VECTOR_A_GROUPS];
-
-    auto g_input = tcp_cache_swizzle_func_b8<VECTOR_A ? 64 : 128, Element>(input_ptr);
-    if constexpr (VECTOR_A) {
-        #pragma unroll
-        for (int group = 0; group < VECTOR_A_GROUPS; ++group) {
-            const int tile = warp_id + group * WARP_NUM;
-            const int row = std::min(bidx * BLOCK_M + tile * 16 + row_id, max_n_len_offset - 1);
-            g_row_A_vector[group] = row * size_k + col_id * 16;
-        }
-    }
-
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
-        int s_index = (warp_n_id  * (WARP_N / 32)  + n_tile ) * 32 * 32;
-        int index = s_index + row_id  * 2 * 8  + col_id * 32 * 8;
-
-            g_row_B[n_tile ] = index ;
-
-    }
-
-    int A_index = warp_n_id;
-    
-
-    #pragma unroll
-    for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-
-           
-
-        #pragma unroll
-        for (int group = 0; group < A_LOAD_GROUPS; ++group) {
-            const int producer = A_index + group * warp_n_num;
-            int s_offset = bidx * BLOCK_M + warp_m_id * WARP_M + m_tile * MFMA_M + producer*4;
-            int row = std::min(s_offset + col_id, max_n_len_offset - 1);
-            const int column = LDS_SWIZZLE ? row_id ^ ((((producer * 4 + col_id) >> 1) & 3) << 2) : row_id;
-            g_row_A[m_tile][group] = row * size_k + column * 4;
-        }
-            
-
-    }
-
-    int kloop = 0;
-    int k_start = warp_k_id * (WARP_K ) + kloop * (128);
-    
-    int i =0;
-
-    if constexpr (VECTOR_A) {
-        #pragma unroll
-        for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-            load_a_dwordx4_lds(A_lds, g_input, (warp_id + group * WARP_NUM) * 1024,
-                              k_start, g_row_A_vector[group]);
-    } else {
-        #pragma unroll
-        for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                #pragma unroll
-                for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                    inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-            }
-        }
-    }
-    
-
-    i = 1;
-
-    
-    k_start += stage_offset;
-
-    if constexpr (VECTOR_A) {
-        #pragma unroll
-        for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-            load_a_dwordx4_lds(A_lds, g_input, lds_stage_offset + (warp_id + group * WARP_NUM) * 1024,
-                              k_start, g_row_A_vector[group]);
-    } else {
-        #pragma unroll
-        for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                #pragma unroll
-                for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                    inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K + lds_stage_offset) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-            }
-        }
-    }
-
-for(kloop  ;kloop < k_loop_count ;kloop++){
+    // A tile and 4 packed B panels advance through a circular short-distance FIFO.
+    static_assert(BLOCK_M==64 && BLOCK_N==128 && BLOCK_K==64 && WARP_NUM==4);
+    static_assert(WARP_M==64 && WARP_N==32 && WARP_K==64 && STAGE==2 && N_LOOP_NUM==4);
+    const int Kloc=SIZE_K?SIZE_K:seqlen_A_stride, groups=Kloc/128, N=scale_B_stride_e;
+    if(groups<=0)return;
+    const int lane=threadIdx.x&63;
+    const int r=lane/4,c=lane%4;
+    const int arow=std::min(bidx*BLOCK_M+warp_id*16+r, max_n_len_offset-1);
+    const int av=arow*Kloc+c*16;
+    const int bv=warp_id*1024+lane*16;
+    const int put=warp_id*64+c*16+(r^(c<<1));
+    const int get=(lane/16)*16+((lane%16)^((lane/16)<<1));
+    intx4 ar[2],br[4][2];
 
     __builtin_amdgcn_sched_barrier(0);
-    vmcnt_wait(0);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[0],(0)*128,av);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[1],(0)*128+64,av);
+    __builtin_amdgcn_sched_barrier(0);
 
-    int k_start_b = warp_k_id * (WARP_K / 2 ) * size_n  + kloop * (128 / 2) * size_n;
-    
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][0],(0)*64*N+(0)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][1],(0)*64*N+(0)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-    
-    
+    vmcnt_only_wait(2);
+    {
+        intx4* next=reinterpret_cast<intx4*>(A_lds);
+    next[put]=ar[0]; next[put+256]=ar[1];
+    __builtin_amdgcn_sched_barrier(0);
+    }
 
-    
-    
+    int g=0;
+    #pragma unroll 1
+    for(;g+1<groups;++g){
 
-        
+    intx4* bank=reinterpret_cast<intx4*>(A_lds)+(g&1)*512;
 
-        
+    __builtin_amdgcn_sched_barrier(0);
+    asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
+    __builtin_amdgcn_sched_barrier(0);
 
-    
 
-    
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][0],(g)*64*N+(128)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][1],(g)*64*N+(128)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-   
-
-    
-
-    
-    union {
-        vec<int, 4> v;
-        uint32_t i[4];
-    } weight_reg_tmp[ WARP_N / 32][2][STAGE];
-    
-
-if constexpr (STAGE == 2){
-
-const Element* cur_weight_ptr = weight_ptr ;
-
-int i =0;        
-int stage_b_flag =0;
-int n_loop =0;
-
-__builtin_amdgcn_sched_barrier(0);
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
-        #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b , g_row_B[n_tile ] );
-        
-        }
-
-}
-
-__builtin_amdgcn_sched_barrier(0);
-
-i = 1;
-
-k_start_b += stage_offset_b;
-
-      
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
-        #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b, g_row_B[n_tile ]   );
-            
-        }
-
-}
-__builtin_amdgcn_sched_barrier(0);
-
-vmcnt_wait(2 *( WARP_N / 32 ) );
 
     #pragma unroll
-    for(int i =0;i<2;i++){
-        #pragma unroll
-        for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){ 
-                int s_index = lds_m_offset + m_tile * 16 * WARP_K + i * lds_stage_offset;
-                const int column = LDS_SWIZZLE ? col_id ^ ((row_id >> 1) & 3) : col_id;
-                const int offset = VECTOR_A ? col_id * 256 + row_id * 16 : row_id * 64 + column * 16;
-                A_reg[m_tile][i].int4_array[k_tile] = *( vec<Element, 16> *) (&A_lds[s_index + offset]);
+    for(int m=0;m<4;m++){
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        A_reg[m][h].int4_array[0]=__builtin_bit_cast(vec<Element,16>,bank[h*256+m*64+get]);
+      }
+    }
+    __builtin_amdgcn_sched_barrier(0);
 
+    vmcnt_only_wait(2);
+    {
+      constexpr int p=0;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
+            #pragma unroll
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
-        } 
+          }
+        }
+      }
     }
-
-// All waves must finish consuming A before the next K prefetch reuses LDS.
-asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
-
-k_start_b = warp_k_id * (WARP_K / 2 ) * size_n  + kloop * (WARP_K * 2 / 2) * size_n;
-
-n_loop ++;
-
-for(n_loop;n_loop < n_loop_num;n_loop++)
-{
-
-stage_b_flag ^= 1;
-cur_weight_ptr  +=   BLOCK_N * 32;
-int i =0;
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[0],(g+1)*128,av);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[1],(g+1)*128+64,av);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(2);
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][0],(g)*64*N+(256)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][1],(g)*64*N+(256)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    {
+      constexpr int p=1;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b , g_row_B[n_tile ]);
-        
-
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-
-}
-__builtin_amdgcn_sched_barrier(0);
-
-i = 1;
-
-k_start_b += stage_offset_b;
-        
-__builtin_amdgcn_sched_barrier(0);
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
         #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b , g_row_B[n_tile ] );
-        
-        }
-
-}
-__builtin_amdgcn_sched_barrier(0);
-
-   
-
-__builtin_amdgcn_sched_barrier(0);
-vmcnt_only_wait( 3* ( WARP_N / 32 ));
-
-    
-n_loop--;
-i = 0;
-stage_b_flag ^= 1;
-
-__builtin_amdgcn_sched_barrier(0);
-
-__builtin_amdgcn_sched_barrier(0);
-
-    
-
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-        #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
-        }
-    }
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll 
-for(int m_tile = 0; m_tile <  WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-        #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                       
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
-
-__builtin_amdgcn_sched_barrier(0);
-
-vmcnt_only_wait( 2* ( WARP_N / 32 ));
-
-i = 1;
-
-__builtin_amdgcn_sched_barrier(0);
-
-    
-
-            
-
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][0],(g)*64*N+(384)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][1],(g)*64*N+(384)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(4);
+    intx4* next=reinterpret_cast<intx4*>(A_lds)+((g+1)&1)*512;
+    next[put]=ar[0]; next[put+256]=ar[1];
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(2);
+    {
+      constexpr int p=2;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-    }
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
-
-    
-__builtin_amdgcn_sched_barrier(0);
-stage_b_flag ^= 1;
-n_loop ++;
-
-k_start_b = warp_k_id * (WARP_K / 2 ) * size_n  + kloop * (WARP_K * 2 / 2) * size_n;
-   
-}
-
-    n_loop--;   
-    if(kloop <  k_loop_count - 1 ) {
-
-        kloop++;
-        k_start = warp_k_id * (WARP_K ) + kloop * (128);
-
-        i =0;
-
-        if constexpr (VECTOR_A) {
-            #pragma unroll
-            for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-                load_a_dwordx4_lds(A_lds, g_input, (warp_id + group * WARP_NUM) * 1024,
-                                  k_start, g_row_A_vector[group]);
-        } else {
-            #pragma unroll
-            for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-                #pragma unroll
-                for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                    #pragma unroll
-                    for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                        inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-                }
-            }
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][0],(g+1)*64*N+(0)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][1],(g+1)*64*N+(0)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(2);
+    {
+      constexpr int p=3;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-        
-
-        i = 1;
-
-        
-        k_start += stage_offset;
-
-        if constexpr (VECTOR_A) {
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-                load_a_dwordx4_lds(A_lds, g_input, lds_stage_offset + (warp_id + group * WARP_NUM) * 1024,
-                                  k_start, g_row_A_vector[group]);
-        } else {
-            #pragma unroll
-            for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-                #pragma unroll
-                for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                    #pragma unroll
-                    for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                        inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K + lds_stage_offset) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
-        kloop --;
+      }
     }
-    
-    
+    }
+    {
 
-    vmcnt_only_wait((WARP_N / 32) + A_PREFETCH_COUNT);
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][0],(g)*64*N+(128)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][1],(g)*64*N+(128)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-if(kloop == k_loop_count - 1 ){
-    vmcnt_wait(  ( WARP_N / 32 ) );
-}
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][0],(g)*64*N+(256)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][1],(g)*64*N+(256)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-i = 0;
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][0],(g)*64*N+(384)*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][1],(g)*64*N+(384)*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(0);
 
-__builtin_amdgcn_sched_barrier(0);
+    intx4* bank=reinterpret_cast<intx4*>(A_lds)+(g&1)*512;
 
-    
+    __builtin_amdgcn_sched_barrier(0);
+    asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
+    __builtin_amdgcn_sched_barrier(0);
 
     #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-        #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
-            
-        }
+    for(int m=0;m<4;m++){
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        A_reg[m][h].int4_array[0]=__builtin_bit_cast(vec<Element,16>,bank[h*256+m*64+get]);
+      }
     }
+    __builtin_amdgcn_sched_barrier(0);
 
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
+    {
+      constexpr int p=0;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
 
-__builtin_amdgcn_sched_barrier(0);
-
-    vmcnt_wait(A_PREFETCH_COUNT);
-
-    if(kloop == k_loop_count - 1 ){
-        vmcnt_wait(  0 );
-    }
-    
-
-i = 1;
-
-__builtin_amdgcn_sched_barrier(0);
-
-    
-
-            
-     
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
+    {
+      constexpr int p=1;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-    }
-
-  
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
-__builtin_amdgcn_sched_barrier(0);
 
-__builtin_amdgcn_sched_barrier(0);
-
+    {
+      constexpr int p=2;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
+            #pragma unroll
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
+            }
+          }
+        }
+      }
     }
-else if constexpr (STAGE == 1){
-;
-}
 
-}
+    {
+      constexpr int p=3;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
+            #pragma unroll
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
+            }
+          }
+        }
+      }
     }
+    }
+
+    __builtin_amdgcn_sched_barrier(0);
+    asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
+    __builtin_amdgcn_sched_barrier(0);
+}
 
 template<bool Is_store_A, 
     int A_prefetch_level, 
@@ -745,597 +518,370 @@ __forceinline__ __device__ void  gemm_paired_w4a8(
     const int bidx
 
     ) {
-
-        constexpr int n_loop_num = N_LOOP_NUM;
-        
-    const int size_k = (SIZE_K == 0) ? seqlen_A_stride : SIZE_K;
-    const int k_loop_count = size_k / 128;
-
-    int lane_id = threadIdx.x & 63;
-    int row_id = lane_id % 16;
-    int col_id = lane_id / 16;
-    constexpr int MFMA_M = 16;
-    constexpr int MFMA_N = 16;
-    constexpr int MFMA_K = 32;
-    constexpr int READ_K = 64;
-    constexpr int warp_k_num = BLOCK_K / WARP_K;
-    constexpr int warp_n_num = BLOCK_N / WARP_N;
-    int warp_k_id = warp_id % warp_k_num;
-    int warp_n_id = (warp_id / warp_k_num) % warp_n_num;
-    int warp_m_id = warp_id / (warp_k_num * warp_n_num);
-
-    const int size_n = scale_B_stride_e;
-
-    const int stage_offset = warp_k_num * WARP_K;
-    const int stage_offset_b = warp_k_num * (WARP_K / 2 ) * size_n;
-    const int lds_stage_offset = BLOCK_M * WARP_K;
-    const int lds_m_offset = warp_m_id * WARP_M * WARP_K;
-
-    constexpr int A_LOAD_GROUPS = 4 / warp_n_num;
-    constexpr int VECTOR_A_GROUPS = BLOCK_M / (WARP_NUM * 16) > 0 ? BLOCK_M / (WARP_NUM * 16) : 1;
-    constexpr int A_PREFETCH_COUNT = VECTOR_A ? 2 * VECTOR_A_GROUPS :
-        2 * (WARP_M / MFMA_M) * (WARP_K / READ_K) * A_LOAD_GROUPS;
-    static_assert(!VECTOR_A || BLOCK_M % (WARP_NUM * 16) == 0);
-    constexpr bool FORCE_B_DESCRIPTOR = !(BLOCK_M == 64 && BLOCK_N == 128 && N_LOOP_NUM == 4);
-    int g_row_A[WARP_M / MFMA_M][A_LOAD_GROUPS];
-    int g_row_B[WARP_N / MFMA_N];
-    int g_row_A_vector[VECTOR_A_GROUPS];
-
-    auto g_input = tcp_cache_swizzle_func_b8<VECTOR_A ? 64 : 128, Element>(input_ptr);
-    if constexpr (VECTOR_A) {
-        #pragma unroll
-        for (int group = 0; group < VECTOR_A_GROUPS; ++group) {
-            const int tile = warp_id + group * WARP_NUM;
-            const int row = std::min(bidx * BLOCK_M + tile * 16 + row_id, max_n_len_offset - 1);
-            g_row_A_vector[group] = row * size_k + col_id * 16;
-        }
-    }
-
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
-        int s_index = (warp_n_id  * (WARP_N / 32)  + n_tile ) * 32 * 32;
-        int index = s_index + row_id  * 2 * 8  + col_id * 32 * 8;
-
-            g_row_B[n_tile ] = index ;
-
-    }
-
-    int A_index = warp_n_id;
-    
-
-    #pragma unroll
-    for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-
-           
-
-        #pragma unroll
-        for (int group = 0; group < A_LOAD_GROUPS; ++group) {
-            const int producer = A_index + group * warp_n_num;
-            int s_offset = bidx * BLOCK_M + warp_m_id * WARP_M + m_tile * MFMA_M + producer*4;
-            int row = std::min(s_offset + col_id, max_n_len_offset - 1);
-            const int column = LDS_SWIZZLE ? row_id ^ ((((producer * 4 + col_id) >> 1) & 3) << 2) : row_id;
-            g_row_A[m_tile][group] = row * size_k + column * 4;
-        }
-            
-
-    }
-
-    int kloop = 0;
-    int k_start = warp_k_id * (WARP_K ) + kloop * (128);
-    
-    int i =0;
-
-    if constexpr (VECTOR_A) {
-        #pragma unroll
-        for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-            load_a_dwordx4_lds(A_lds, g_input, (warp_id + group * WARP_NUM) * 1024,
-                              k_start, g_row_A_vector[group]);
-    } else {
-        #pragma unroll
-        for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                #pragma unroll
-                for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                    inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-            }
-        }
-    }
-    
-
-    i = 1;
-
-    
-    k_start += stage_offset;
-
-    if constexpr (VECTOR_A) {
-        #pragma unroll
-        for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-            load_a_dwordx4_lds(A_lds, g_input, lds_stage_offset + (warp_id + group * WARP_NUM) * 1024,
-                              k_start, g_row_A_vector[group]);
-    } else {
-        #pragma unroll
-        for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                #pragma unroll
-                for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                    inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K + lds_stage_offset) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-            }
-        }
-    }
-
-for(kloop  ;kloop < k_loop_count ;kloop++){
+    // A tile and 4 packed B panels advance through a circular short-distance FIFO.
+    static_assert(BLOCK_M==64 && BLOCK_N==128 && BLOCK_K==64 && WARP_NUM==4);
+    static_assert(WARP_M==64 && WARP_N==32 && WARP_K==64 && STAGE==2 && N_LOOP_NUM==4);
+    const int Kloc=SIZE_K?SIZE_K:seqlen_A_stride, groups=Kloc/128, N=scale_B_stride_e;
+    if(groups<=0)return;
+    const int lane=threadIdx.x&63;
+    const int r=lane/4,c=lane%4;
+    const int arow=std::min(bidx*BLOCK_M+warp_id*16+r, max_n_len_offset-1);
+    const int av=arow*Kloc+c*16;
+    const int bv=warp_id*1024+lane*16;
+    const int put=warp_id*64+c*16+(r^(c<<1));
+    const int get=(lane/16)*16+((lane%16)^((lane/16)<<1));
+    intx4 ar[2],br[4][2];
 
     __builtin_amdgcn_sched_barrier(0);
-    vmcnt_wait(0);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[0],(0)*128,av);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[1],(0)*128+64,av);
+    __builtin_amdgcn_sched_barrier(0);
 
-    int k_start_b = warp_k_id * (WARP_K / 2 ) * size_n  + kloop * (128 / 2) * size_n;
-    
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][0],(0)*64*N+(0 + 0*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][1],(0)*64*N+(0 + 0*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-    
-    
+    vmcnt_only_wait(2);
+    {
+        intx4* next=reinterpret_cast<intx4*>(A_lds);
+    next[put]=ar[0]; next[put+256]=ar[1];
+    __builtin_amdgcn_sched_barrier(0);
+    }
 
-    
-    
+    int g=0;
+    #pragma unroll 1
+    for(;g+1<groups;++g){
 
-        
+    intx4* bank=reinterpret_cast<intx4*>(A_lds)+(g&1)*512;
 
-        
+    __builtin_amdgcn_sched_barrier(0);
+    asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
+    __builtin_amdgcn_sched_barrier(0);
 
-    
 
-    
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][0],(g)*64*N+(128 + 0*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][1],(g)*64*N+(128 + 0*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-   
-
-    
-
-    
-    union {
-        vec<int, 4> v;
-        uint32_t i[4];
-    } weight_reg_tmp[ WARP_N / 32][2][STAGE];
-    
-
-if constexpr (STAGE == 2){
-
-const Element* cur_weight_ptr = weight_ptr ;
-
-int i =0;        
-int stage_b_flag =0;
-int n_loop =0;
-
-__builtin_amdgcn_sched_barrier(0);
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
-        #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b , g_row_B[n_tile ] );
-        
-        }
-
-}
-
-__builtin_amdgcn_sched_barrier(0);
-
-i = 1;
-
-k_start_b += stage_offset_b;
-
-      
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
-        #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b, g_row_B[n_tile ]   );
-            
-        }
-
-}
-__builtin_amdgcn_sched_barrier(0);
-
-vmcnt_wait(2 *( WARP_N / 32 ) );
 
     #pragma unroll
-    for(int i =0;i<2;i++){
-        #pragma unroll
-        for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){ 
-                int s_index = lds_m_offset + m_tile * 16 * WARP_K + i * lds_stage_offset;
-                const int column = LDS_SWIZZLE ? col_id ^ ((row_id >> 1) & 3) : col_id;
-                const int offset = VECTOR_A ? col_id * 256 + row_id * 16 : row_id * 64 + column * 16;
-                A_reg[m_tile][i].int4_array[k_tile] = *( vec<Element, 16> *) (&A_lds[s_index + offset]);
+    for(int m=0;m<4;m++){
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        A_reg[m][h].int4_array[0]=__builtin_bit_cast(vec<Element,16>,bank[h*256+m*64+get]);
+      }
+    }
+    __builtin_amdgcn_sched_barrier(0);
 
+    vmcnt_only_wait(2);
+    {
+      constexpr int p=0;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
+            #pragma unroll
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
-        } 
+          }
+        }
+      }
     }
-
-// All waves must finish consuming A before the next K prefetch reuses LDS.
-asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
-
-k_start_b = warp_k_id * (WARP_K / 2 ) * size_n  + kloop * (WARP_K * 2 / 2) * size_n;
-
-n_loop ++;
-
-for(n_loop;n_loop < n_loop_num;n_loop++)
-{
-
-stage_b_flag ^= 1;
-cur_weight_ptr += (BLOCK_N + (n_loop==2 ? 2304-2*BLOCK_N : 0))*32;
-int i =0;
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[0],(g+1)*128,av);
+    buffer_load_reg_dwordx4_w4a8<false>(input_ptr,ar[1],(g+1)*128+64,av);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(2);
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][0],(g)*64*N+(0 + 1*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][1],(g)*64*N+(0 + 1*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    {
+      constexpr int p=1;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b , g_row_B[n_tile ]);
-        
-
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-
-}
-__builtin_amdgcn_sched_barrier(0);
-
-i = 1;
-
-k_start_b += stage_offset_b;
-        
-__builtin_amdgcn_sched_barrier(0);
-#pragma unroll
-for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-
         #pragma unroll
-        for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-            
-
-        buffer_load_reg_dwordx4_w4a8<FORCE_B_DESCRIPTOR>(cur_weight_ptr, weight_reg_tmp[n_tile ][stage_b_flag][i].v, k_tile * 32 * size_n + k_start_b , g_row_B[n_tile ] );
-        
-        }
-
-}
-__builtin_amdgcn_sched_barrier(0);
-
-   
-
-__builtin_amdgcn_sched_barrier(0);
-vmcnt_only_wait( 3* ( WARP_N / 32 ));
-
-    
-n_loop--;
-i = 0;
-stage_b_flag ^= 1;
-
-__builtin_amdgcn_sched_barrier(0);
-
-__builtin_amdgcn_sched_barrier(0);
-
-    
-
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-        #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
-        }
-    }
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll 
-for(int m_tile = 0; m_tile <  WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-        #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                       
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
-
-__builtin_amdgcn_sched_barrier(0);
-
-vmcnt_only_wait( 2* ( WARP_N / 32 ));
-
-i = 1;
-
-__builtin_amdgcn_sched_barrier(0);
-
-    
-
-            
-
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][0],(g)*64*N+(128 + 1*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][1],(g)*64*N+(128 + 1*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(4);
+    intx4* next=reinterpret_cast<intx4*>(A_lds)+((g+1)&1)*512;
+    next[put]=ar[0]; next[put+256]=ar[1];
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(2);
+    {
+      constexpr int p=2;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-    }
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
-
-    
-__builtin_amdgcn_sched_barrier(0);
-stage_b_flag ^= 1;
-n_loop ++;
-
-k_start_b = warp_k_id * (WARP_K / 2 ) * size_n  + kloop * (WARP_K * 2 / 2) * size_n;
-   
-}
-
-    n_loop--;   
-    if(kloop <  k_loop_count - 1 ) {
-
-        kloop++;
-        k_start = warp_k_id * (WARP_K ) + kloop * (128);
-
-        i =0;
-
-        if constexpr (VECTOR_A) {
-            #pragma unroll
-            for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-                load_a_dwordx4_lds(A_lds, g_input, (warp_id + group * WARP_NUM) * 1024,
-                                  k_start, g_row_A_vector[group]);
-        } else {
-            #pragma unroll
-            for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-                #pragma unroll
-                for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                    #pragma unroll
-                    for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                        inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-                }
-            }
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][0],(g+1)*64*N+(0 + 0*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[0][1],(g+1)*64*N+(0 + 0*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(2);
+    {
+      constexpr int p=3;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-        
-
-        i = 1;
-
-        
-        k_start += stage_offset;
-
-        if constexpr (VECTOR_A) {
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for (int group = 0; group < VECTOR_A_GROUPS; ++group)
-                load_a_dwordx4_lds(A_lds, g_input, lds_stage_offset + (warp_id + group * WARP_NUM) * 1024,
-                                  k_start, g_row_A_vector[group]);
-        } else {
-            #pragma unroll
-            for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-                #pragma unroll
-                for(int k_tile = 0; k_tile < WARP_K / READ_K; k_tile++){
-                    #pragma unroll
-                    for (int group = 0; group < A_LOAD_GROUPS; ++group)
-                        inline_buffer_load_dword_lds(A_lds, g_input, (lds_m_offset + m_tile * 16 * WARP_K + (A_index + group * warp_n_num) * 4 * WARP_K + lds_stage_offset) / 4, (k_tile * READ_K + k_start) / 4, g_row_A[m_tile][group] / 4);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
-        kloop --;
+      }
     }
-    
-    
+    }
+    {
 
-    vmcnt_only_wait((WARP_N / 32) + A_PREFETCH_COUNT);
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][0],(g)*64*N+(128 + 0*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[1][1],(g)*64*N+(128 + 0*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-if(kloop == k_loop_count - 1 ){
-    vmcnt_wait(  ( WARP_N / 32 ) );
-}
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][0],(g)*64*N+(0 + 1*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[2][1],(g)*64*N+(0 + 1*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
 
-i = 0;
+    __builtin_amdgcn_sched_barrier(0);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][0],(g)*64*N+(128 + 1*(N/2))*32,bv);
+    buffer_load_reg_dwordx4_w4a8<false>(weight_ptr,br[3][1],(g)*64*N+(128 + 1*(N/2))*32+N*32,bv);
+    __builtin_amdgcn_sched_barrier(0);
+    vmcnt_only_wait(0);
 
-__builtin_amdgcn_sched_barrier(0);
+    intx4* bank=reinterpret_cast<intx4*>(A_lds)+(g&1)*512;
 
-    
+    __builtin_amdgcn_sched_barrier(0);
+    asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
+    __builtin_amdgcn_sched_barrier(0);
 
     #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
-        #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
-            
-        }
+    for(int m=0;m<4;m++){
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        A_reg[m][h].int4_array[0]=__builtin_bit_cast(vec<Element,16>,bank[h*256+m*64+get]);
+      }
     }
+    __builtin_amdgcn_sched_barrier(0);
 
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
+    {
+      constexpr int p=0;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
 
-__builtin_amdgcn_sched_barrier(0);
-
-    vmcnt_wait(A_PREFETCH_COUNT);
-
-    if(kloop == k_loop_count - 1 ){
-        vmcnt_wait(  0 );
-    }
-    
-
-i = 1;
-
-__builtin_amdgcn_sched_barrier(0);
-
-    
-
-            
-     
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
+    {
+      constexpr int p=1;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
-            
-            uint32_t packed_val[2];
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-
-                packed_val[k_tile] = *(uint32_t*)(&(weight_reg_tmp[n_tile ][stage_b_flag][i].i[it * 2 +k_tile])) ;
-
-            }  
-            #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                uint32_t packed_val_first = packed_val[k_tile] & 0xf0f0f0f0;
-                uint32_t packed_val_second = (packed_val[k_tile] << 4) &  0xf0f0f0f0;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][0] = *(int*)&packed_val_first;
-                B_reg[n_tile * 2 + it][stage_b_flag][i].int2_array[k_tile][1] = *(int*)&packed_val_second;
-            } 
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
         }
-    }
-
-  
-
-__builtin_amdgcn_sched_barrier(0);
-
-#pragma unroll
-for(int m_tile = 0; m_tile < WARP_M / MFMA_M; m_tile++){
-    #pragma unroll
-    for(int n_tile = 0; n_tile < WARP_N / 32; n_tile++){
         #pragma unroll
-        for(int it = 0 ;it < 2 ; it++){
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
             #pragma unroll
-            for(int k_tile = 0; k_tile < WARP_K / MFMA_K; k_tile++){
-                if constexpr (ABC_ORDER) {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                } else {
-                    C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it] = mmac<Element>(
-                                *( vec<Element, 8> *)(&B_reg[n_tile * 2 + it][stage_b_flag][i].int8t_array[k_tile]), 
-                                *( vec<Element, 8> *)(&A_reg[m_tile][i].int8t_array[k_tile]), 
-                                C_reg[n_loop][m_tile*(WARP_N/MFMA_N) + n_tile * 2 + it]);
-                }
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
             }
+          }
         }
+      }
     }
-}
-__builtin_amdgcn_sched_barrier(0);
 
-__builtin_amdgcn_sched_barrier(0);
-
+    {
+      constexpr int p=2;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
+            #pragma unroll
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
+            }
+          }
+        }
+      }
     }
-else if constexpr (STAGE == 1){
-;
-}
 
-}
+    {
+      constexpr int p=3;
+      #pragma unroll
+      for(int h=0;h<2;h++){
+        vec<Element,8> packed[2][2];
+        #pragma unroll
+        for(int it=0;it<2;it++){
+          #pragma unroll
+          for(int kt=0;kt<2;kt++){
+            const uint32_t x=uint32_t(br[p][h][2*it+kt]);
+            vec<uint32_t,2> pair={x&0xf0f0f0f0u,(x<<4)&0xf0f0f0f0u};
+            packed[it][kt]=__builtin_bit_cast(vec<Element,8>,pair);
+          }
+        }
+        #pragma unroll
+        for(int m=0;m<4;m++){
+          #pragma unroll
+          for(int it=0;it<2;it++){
+            #pragma unroll
+            for(int kt=0;kt<2;kt++){
+              const auto a8=__builtin_bit_cast(vec<Element,8>,A_reg[m][h].int8t_array[kt]);
+              if constexpr(ABC_ORDER)
+                C_reg[p][2*m+it]=mmac<Element>(a8,packed[it][kt],C_reg[p][2*m+it]);
+              else
+                C_reg[p][2*m+it]=mmac<Element>(packed[it][kt],a8,C_reg[p][2*m+it]);
+            }
+          }
+        }
+      }
     }
+    }
+
+    __builtin_amdgcn_sched_barrier(0);
+    asm volatile("s_waitcnt lgkmcnt(0)\n\ts_barrier" ::: "memory");
+    __builtin_amdgcn_sched_barrier(0);
+}
 
 namespace {
 constexpr int kWidth = 2304;
@@ -1532,11 +1078,18 @@ __device__ __forceinline__ void W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_CONTIGUOUS_comp
         b_scale_dwordx4[n_loop][i] = scales[scale_base + i];
       }
     }
+    bool active_rows[4];float scale_in[4];
+    #pragma unroll
+    for(int m=0;m<4;m++){
+        const int row=block_m_base+16*m+row_id;
+        active_rows[m]=full_contiguous_block || (row<size_m && m_indices[row]==expert_id);
+        scale_in[m]=active_rows[m]?input_scale[row*stride_asm]:0.f;
+    }
     vmcnt_wait(0);
 
     auto store_contiguous_row = [&](int n_loop, int min_tile_m, int row) {
       if(n_loop>=2)return;
-      const float a_scale_value = input_scale[row * stride_asm];
+      const float a_scale_value = scale_in[min_tile_m];
       vec_element_8<scalar_t> packed_store_value;
       const int tile_idx = min_tile_m * (WARP_N / mfma_n);
       #pragma unroll
@@ -1553,7 +1106,7 @@ __device__ __forceinline__ void W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_CONTIGUOUS_comp
           float u=float(b32_to_b16<scalar_t>(float(up_acc)*a_scale_value*b_scale_dwordx4[n_loop+2][reg_id*2+pair_id]));
           u=fmaxf(-10.f,fminf(u,10.f));
           float sr=read_silu_bf16(g);
-          store_pair[pair_id]=b32_to_b16<scalar_t>(round_bf16(sr*u));
+          store_pair[pair_id]=b32_to_b16<scalar_t>(sr*u);
         }
         #pragma unroll
         for (int pair_id = 0; pair_id < 2; pair_id++) {
@@ -1568,26 +1121,14 @@ __device__ __forceinline__ void W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_CONTIGUOUS_comp
           packed_store_value;
     };
 
-    if (full_contiguous_block) {
-      #pragma unroll
-      for (int n_loop = 0; n_loop < n_loop_num; n_loop++) {
-        #pragma unroll
-        for (int min_tile_m = 0; min_tile_m < (WARP_M / mfma_m); min_tile_m++) {
-          const int row = block_m_base + warp_m_id * WARP_M + min_tile_m * mfma_m + row_id;
-          store_contiguous_row(n_loop, min_tile_m, row);
+    static_assert(WARP_M==BLOCK_SIZE_M && BLOCK_SIZE_M==64 && n_loop_num==4);
+    #pragma unroll
+    for(int m=0;m<4;m++){
+        if(active_rows[m]){
+            const int row=block_m_base+16*m+row_id;
+            store_contiguous_row(0,m,row);
+            store_contiguous_row(1,m,row);
         }
-      }
-    } else {
-      #pragma unroll
-      for (int n_loop = 0; n_loop < n_loop_num; n_loop++) {
-        #pragma unroll
-        for (int min_tile_m = 0; min_tile_m < (WARP_M / mfma_m); min_tile_m++) {
-          const int row = block_m_base + warp_m_id * WARP_M + min_tile_m * mfma_m + row_id;
-          if (row < size_m && m_indices[row] == expert_id) {
-            store_contiguous_row(n_loop, min_tile_m, row);
-          }
-        }
-      }
     }
   }
 }
@@ -1629,7 +1170,8 @@ __device__ __forceinline__ void scnet_p3_down_scheduled(
   const uint64_t* __restrict__ peers,
   const int32_t* __restrict__ routes,
   int token_capacity,
-  uint64_t combine_offset
+  uint64_t combine_offset,
+  const char* ready_rows
 ) {
 
 
@@ -1729,7 +1271,15 @@ __device__ __forceinline__ void scnet_p3_down_scheduled(
 
     static_assert(WARP_M == 64 && BLOCK_SIZE_M == 64 && WARP_NUM == 4);
     constexpr int tile_columns = BLOCK_SIZE_N * N_LOOP_NUM;
-    auto* scratch = reinterpret_cast<uint4*>(smem);
+    auto* scratch = reinterpret_cast<vec<unsigned,4>*>(smem);
+    using Out16=vec<unsigned,4>;
+    using Global16=Out16 __attribute__((address_space(1)));
+    static_assert(sizeof(Out16)==sizeof(uint4));
+    constexpr int rows_per_wave=16;
+    static_assert(BLOCK_SIZE_M==64 && WARP_NUM==4 && sizeof(uint64_t)==8);
+    const auto* queue=reinterpret_cast<const uint64_t*>(ready_rows)+uint64_t(block_m_base)*(5120/8);
+    const uint64_t base_out=lane_id<rows_per_wave?queue[warp_id*16+lane_id]:0;
+    const uint64_t out_row=base_out?base_out+uint64_t(bidy)*(512*2):0;
     __syncthreads();
     #pragma unroll
     for (int tile_m = 0; tile_m < 4; ++tile_m) {
@@ -1742,18 +1292,16 @@ __device__ __forceinline__ void scnet_p3_down_scheduled(
         }
       }
       __syncthreads();
-      for (int wave_row = warp_id; wave_row < 16; wave_row += WARP_NUM) {
-        const int row = row_begin + wave_row;
-        const int task = lane_id == 0 && row < size_m && m_indices[row] == expert_id ? routes[row] : -1;
-        const int valid_task = __shfl(task, 0, 64);
-        if (valid_task < 0) continue;
-        const int slots_per_rank = token_capacity * 6;
-        const int peer = valid_task / slots_per_rank;
-        const int slot = valid_task % slots_per_rank;
-        const int remote_row = (slot % 6) * token_capacity + slot / 6;
-        auto* destination = reinterpret_cast<uint4*>(peers[peer] + combine_offset) +
-            static_cast<int64_t>(remote_row) * (size_n / 8) + bidy * (tile_columns / 8);
-        if (lane_id < tile_columns / 8) destination[lane_id] = scratch[wave_row * (tile_columns / 8) + lane_id];
+      #pragma unroll
+      for(int packet=0;packet<4;++packet){
+        const int src=tile_m*4+packet;
+        const uint32_t lo=__builtin_amdgcn_readlane(uint32_t(out_row),src);
+        const uint32_t hi=__builtin_amdgcn_readlane(uint32_t(out_row>>32),src);
+        const uint64_t ptr=uint64_t(lo)|(uint64_t(hi)<<32);
+        if(ptr!=0){
+          const int wave_row=warp_id+packet*4;
+          ((Global16*)ptr)[lane_id]=scratch[wave_row*64+lane_id];
+        }
       }
       __syncthreads();
     }

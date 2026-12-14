@@ -6,4 +6,6 @@ deploy.env
 *.bundle
 *.whl
 *.so
+/artifacts/
+deploy/*.env
 

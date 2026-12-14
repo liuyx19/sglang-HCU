@@ -10,7 +10,7 @@ import struct
 import torch
 
 from f24_down_return import DirectReturn
-from f1_live_gate import ROWS
+
 
 
 with open(os.environ['SCNET_F25_CONTROL'], 'r+b', buffering=0) as file:
@@ -26,7 +26,7 @@ def tally(rank, field):
 
 
 def dispatch(native, hidden_states, topk_ids, topk_weights, experts, buf, *, activation_clamp=None):
-    if (hidden_states.shape[0] not in ROWS or buf.num_experts != 384 or buf.num_topk != 6
+    if (hidden_states.shape[0] <= 0 or buf.num_experts != 384 or buf.num_topk != 6
             or buf.group.size() != 8 or hidden_states.shape[1] != 5120 or buf.intermediate_hidden != 2304
             or activation_clamp is None or torch.cuda.is_current_stream_capturing()):
         return native(hidden_states, topk_ids, topk_weights, experts, buf, activation_clamp=activation_clamp)

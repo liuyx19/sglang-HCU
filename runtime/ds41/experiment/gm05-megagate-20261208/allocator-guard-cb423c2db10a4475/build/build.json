@@ -1,0 +1,60 @@
+{
+  "status": "built-not-device-validated",
+  "source_contract_sha256": "834631c0b9dd95e0b362a0b019de9c3130114e50cad35b6e4d707984f64787d7",
+  "source_sha256": {
+    "native_guard.cpp": "fb83fe9ee37f3c8cdff1ea9e0dab9728f016a0047c3893184af817c3e31f9d81",
+    "policy.hpp": "c0ac123a1066b30f9c15560a30d87999854774adf68d6cbf2dfbb78a5825bbc7"
+  },
+  "binding_sha256": "321852a9feed1623d5484294f8d851bb5be2b5f2e35af422bfcaf9866f9d9188",
+  "module_name": "_d41_native_allocator_guard_321852a9feed1623",
+  "actual_headers": {
+    "include/c10/hip/HIPCachingAllocator.h": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch/include/c10/hip/HIPCachingAllocator.h",
+      "sha256": "0d346e672d3fdb8e0f4ed5bcd298b1bc3b3c543631cdf621d1f75ef0e8ec5d17"
+    },
+    "include/c10/cuda/CUDACachingAllocator.h": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch/include/c10/cuda/CUDACachingAllocator.h",
+      "sha256": "ed42e5239ddd420ba0f1e726f017e3f2ae21329f168bb9e8848b8fe2aa27bb94"
+    },
+    "include/c10/core/Allocator.h": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch/include/c10/core/Allocator.h",
+      "sha256": "aa8cbf419b1be8a1085d6bc3ced1b42ba13f2408de632423f0b6d709193a50ce"
+    }
+  },
+  "actual_libraries": {
+    "libc10.so": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch/lib/libc10.so",
+      "sha256": "41fb850a8a03d54e22ff88134dbe45f79f608d9810683a604725fb0241200c4b",
+      "size": 1548809,
+      "mtime_ns": 1794465761000000000
+    },
+    "libc10_hip.so": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch/lib/libc10_hip.so",
+      "sha256": "f0a50d0961af97b977ed848e0137a7d6895df8aea1d4b7f3264ce82bbe7d5268",
+      "size": 606849,
+      "mtime_ns": 1794465761000000000
+    },
+    "libtorch_hip.so": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_hip.so",
+      "sha256": "8cda826d688a362233e3c1930ae3e1e5edaad00bae1c4b90e6fea3322a373a50",
+      "size": 910363297,
+      "mtime_ns": 1794465769000000000
+    }
+  },
+  "torch_version": "2.11.0",
+  "hip_version": "6.3.26113",
+  "cxx11_abi": true,
+  "python_version": "3.10.12",
+  "executable": "/usr/bin/python3",
+  "with_cuda": false,
+  "with_hip_device_compiler": false,
+  "hip_include": [
+    "/opt/dtk/hip/include"
+  ],
+  "GPU_operations": false,
+  "library": "/experiment/gm05-megagate-20261208/allocator-guard-cb423c2db10a4475/build/_d41_native_allocator_guard_321852a9feed1623.so",
+  "library_sha256": "1e9da67e21e69409060bb3432e0679be5e61353c1d3cc6f930de64810a359451",
+  "classifier": "classify_storage(tensor, owner_device)->uint64",
+  "acceptance_mask": 8192,
+  "required_mask": 8191
+}

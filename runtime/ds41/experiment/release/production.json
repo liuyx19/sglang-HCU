@@ -1,0 +1,13 @@
+{
+  "run": "x449e",
+  "chat": 1,
+  "overlap": false,
+  "profile": false,
+  "record": false,
+  "audit": false,
+  "slabs": 3,
+  "digest": false,
+  "p4": 2,
+  "positions": 1,
+  "injection": "bounded"
+}

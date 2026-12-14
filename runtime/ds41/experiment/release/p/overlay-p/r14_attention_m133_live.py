@@ -39,8 +39,20 @@ def prepare(layer, backend, pool, batch, overlap):
     from sglang.srt.runtime_context import get_parallel
 
     rids = getattr(batch, 'rids', None)
-    if not rids or len(rids) != 1:
-        return None
+    if not rids:return None
+    if len(rids)>1 or (batch.extend_seq_lens_cpu is not None and sum(batch.extend_seq_lens_cpu)%8):
+        from a30_swa_gate import eligible
+        from ragged_swa import layout
+        if not (overlap and (DEFAULT or PARENT_SWA) and layer.compress_ratio==2 and layer.indexer is None and layer.compressor is None):
+            return None
+        # Reuse the CP layout eligibility independently of layer type.
+        from types import SimpleNamespace
+        view=SimpleNamespace(layer_id=0,compress_ratio=0,indexer=None,compressor=None)
+        if not eligible(view,backend,pool,batch):return None
+        geom=layout(batch,pool.sliding_window)
+        cache=backend.forward_metadata.sparse_prefill_cache
+        if geom is None or cache is None or cache.swa_token_ids.numel()!=geom.rows+sum(geom.halos):return None
+        return Store(batch,layer.layer_id,sum(batch.seq_lens_cpu),geom.rows,pool._get_layer_owner_rank(layer.layer_id),False,'paged-ragged',{}),False
     rid = rids[0]
     trial_prefix = f'scnet-{ARM}-{NONCE}-'
     tagged = bool(NONCE and rid.startswith(trial_prefix))
@@ -58,7 +70,7 @@ def prepare(layer, backend, pool, batch, overlap):
               int(pool.request_window is not None),pool.get_swa_key_layout().name,flush=True)
     if not (overlap and layer.compress_ratio == 2 and layer.indexer is None
             and layer.compressor is None and contexts is not None and len(contexts) == 1
-            and extents is not None and len(extents) == 1 and int(extents[0]) >= 30000
+            and extents is not None and len(extents) == 1 and int(extents[0]) > 0
             and int(extents[0]) % 8 == 0 and cache is not None and cache.num_reqs == 1
             and batch.attn_cp_metadata is not None and not torch.cuda.is_current_stream_capturing()
             and metadata.late_layer_tail is None and pool.request_window is None
@@ -75,14 +87,8 @@ def prepare(layer, backend, pool, batch, overlap):
     if cache.swa_token_ids.numel() != history + extent:
         return None
     owner = pool._get_layer_owner_rank(layer.layer_id)
-    scope = layer.layer_id,context,extent//8,owner
-    def option(settings):
-        return next((e for e in settings if (e['layer'],e['context'],e['rows'],e['owner'])==scope),None)
-
-    trial = option(CONFIG.get(ARM,())) if enabled else None
-    entry = trial or (option(CONFIG.get(PARENT_ARM,())) if PARENT_SWA else None)
-    if entry is None:
-        return None
+    trial=None
+    entry={'layout':'paged-collective-overlap'}
     if entry['layout'].startswith('paged-'):
         from sglang.srt.layers.attention.dsa.utils import is_dsa_prefill_cp_round_robin_split
         from sglang.srt.layers.cp.utils import enable_cp_v2
@@ -141,6 +147,9 @@ def launch(function, pool, layer, indices, owner_buf, staging, selected, page, c
     from sglang.srt.mem_cache.cp_cache_layer_split import deepseek_v4_pool as installed
     from r14_attention_swa_halo import move_history
 
+    if state.layout=='paged-ragged':
+        from ragged_swa import launch as launch_ragged
+        return launch_ragged(pool,state,indices,owner_buf,staging,page,read_indices)
     history = min(state.context - state.extent, pool.sliding_window - 1)
     assert state.layer == layer and read_indices is not None
     assert read_indices.numel() == history + state.extent and page == 256
@@ -280,6 +289,7 @@ def transform_model(source):
     )
     for old, new in replacements:
         code = replace_once(code,old,new)
+    code=replace_once(code,'                swa_arms = _swa_arms(', '                forward_batch._stack_local_kv_rows = len(kv)\n                swa_arms = _swa_arms(')
     return code
 
 

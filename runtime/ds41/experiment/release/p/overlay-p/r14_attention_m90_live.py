@@ -27,8 +27,10 @@ def plan():
 
 def request(batch):
     ids = getattr(batch, 'rids', None)
-    if not ids or len(ids) != 1:
+    if not ids:
         return '', False, False
+    if len(ids)>1:
+        return '', DEFAULT and not any(r.startswith((TRIAL,AUDIT)) for r in ids), False
     rid = ids[0]
     audit = bool(NONCE and rid.startswith(AUDIT) and '-m90-audit-' in rid)
     tagged = bool(NONCE and rid.startswith(TRIAL))
@@ -36,11 +38,8 @@ def request(batch):
     return rid, enabled, audit
 
 
-def selection(layer, rows):
-    if layer > 20:
-        return None
-    overrides = plan()['attention_mhc']
-    return overrides.get(f'{layer}:{rows}', overrides.get(f'*:{rows}'))
+def selection(layer,rows):
+    return 'preserve' if rows>0 and layer<=20 else None
 
 
 @contextmanager
@@ -97,6 +96,8 @@ def wrap_statistics(parent):
             return parent(hc, residual)
         old = parent(hc, residual) if audit else None
         cfg = hc.cfg
+        import stack_evidence as evidence
+        if evidence.folder:evidence.hit("attention-mhc",layer.layer_id,rows)
         new = statistics(load('packed-weights', 'm87-mhc-packed-weights'), flat,
                          packed_parts(parts, tf32), hc.scale, hc.base, cfg.sinkhorn_iters,
                          cfg.rms_eps, cfg.eps, tf32)
@@ -119,41 +120,11 @@ def statistics_schedule(ops, layer, batch, residual, previous):
             yield value
 
 
-def capacity_context(parent):
-    @wraps(parent)
-    def launch(backend, layer, x, q_lora, pos, batch, *args, **kwargs):
-        _, enabled, audit = request(batch)
-        settings = plan()['capacity']
-        if (not settings or not enabled or layer.layer_id != 20 or q_lora.shape[0] != 3828
-                or not inherited.eligible(batch, q_lora)):
-            return parent(backend, layer, x, q_lora, pos, batch, *args, **kwargs)
-        prefix, rank = inherited.identity(batch)
-        if prefix != 229376 or rank not in (1, 2):
-            return parent(backend, layer, x, q_lora, pos, batch, *args, **kwargs)
-        state = CAPACITY.set((batch, audit))
-        try:
-            return parent(backend, layer, x, q_lora, pos, batch, *args, **kwargs)
-        finally:
-            CAPACITY.reset(state)
-    return launch
+def capacity_context(parent):return parent
 
 
 class CapacityPlans(dict):
-    def get(self, key, default=None):
-        known = super().get(key)
-        active = CAPACITY.get()
-        if active is None:
-            return known if known is not None else default
-        layer, width, rank, rows, available = key
-        settings = plan()['capacity']
-        applies = (layer == 20 and width == 260000 and rank in (1, 2) and rows == 3828
-                   and settings['minimum'] <= available <= 832 and known is None)
-        if active[1]:
-            prefix, _ = inherited.identity(active[0])
-            print('SCNET_M90_CAPACITY', prefix, rank, available, int(applies), flush=True)
-        if applies:
-            return {'bands': settings['bands'], 'splits': 2, 'threads': 1024, 'samples': 8192}
-        return known if known is not None else default
+    pass
 
 
 def capacity_audit(parent):

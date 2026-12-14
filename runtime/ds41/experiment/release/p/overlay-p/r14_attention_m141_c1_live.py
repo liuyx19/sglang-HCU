@@ -58,13 +58,13 @@ def stage(pool, batch, layer_id, indices, *, read_indices, num_reqs, read_token_
             print(f'SCNET_{ARM.upper()}_ROUTED',rid,int(enabled),flush=True)
     if not (enabled and layer_id == 20 and pool.cp_size == 8 and cache_full_read and num_reqs == 1
             and read_indices is not None and extents is not None and len(extents) == 1
-            and contexts is not None and len(contexts) == 1 and int(extents[0]) >= 30000
-            and int(extents[0]) % 8 == 0 and pool.request_window is None
+            and contexts is not None and len(contexts) == 1 and int(extents[0]) > 0
+            and pool.request_window is None
             and not torch.cuda.is_current_stream_capturing()):
         return original()
     context,extent = int(contexts[0]),int(extents[0])
     prefix = context-extent
-    if not (context <= 262144 and prefix >= 0 and prefix % CHUNK == 0
+    if not (prefix >= 0 and context > prefix
             and read_indices.numel() == context and pool.get_extra_key_page_size(layer_id) == PAGE
             and pool.get_extra_key_layout(layer_id).name == 'V4'):
         return original()

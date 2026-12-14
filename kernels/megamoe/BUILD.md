@@ -1,11 +1,10 @@
-# gfx936 MegaMoE
+# X449E · gfx936 MegaMoE
 
-从仓库根目录执行 `bash docker/build-sif.sh /path/to/output.sif`，构建会用 DTK HIP 编译本目录的 `mega.hip` 并写入镜像。
+本目录保存在线融合专家的 HIP 源文件。运行时直接使用经过指纹校验的共享库。可以在独立 DTK 26.04.x 开发环境检查或重编译。
 
-独立生成共享库时可在 DTK 26.04.x 环境执行：
-
-```bash
+~~~bash
+cd kernels/megamoe
 hipcc --offload-arch=gfx936 -O3 -std=c++17 -shared -fPIC -x hip mega.hip -o mega.so
-```
+~~~
 
-共享库导出 `launch_moe_raw`。SIF 构建脚本将新产物写入运行计划的目标路径，并更新其指纹。
+重新编译所得文件与发行二进制可能不同。生产启动时加载的库及指纹见 [selected.json](../../runtime/ds41/experiment/release/selected.json)。修改二进制需要单独验证和更新计划。

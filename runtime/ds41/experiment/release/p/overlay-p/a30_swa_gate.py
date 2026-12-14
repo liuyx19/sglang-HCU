@@ -30,9 +30,9 @@ def eligible(layer, backend, pool, batch):
     if (layer.layer_id not in (0, 1) or layer.compress_ratio != 0 or layer.indexer is not None
             or layer.compressor is not None or getattr(pool, 'cp_size', 0) != 8
             or pool.request_window is not None or pool.get_swa_key_layout().name != 'V4'
-            or not batch.rids or len(batch.rids) != 1 or not batch.forward_mode.is_context_parallel_extend()
+            or not batch.rids or not batch.forward_mode.is_context_parallel_extend()
             or batch.seq_lens_cpu is None or batch.extend_seq_lens_cpu is None
-            or len(batch.seq_lens_cpu) != 1 or len(batch.extend_seq_lens_cpu) != 1
+            or len(batch.seq_lens_cpu) != len(batch.rids) or len(batch.extend_seq_lens_cpu) != len(batch.rids)
             or backend.forward_metadata.late_layer_tail is not None or batch.attn_cp_metadata is None
             or getattr(batch.attn_cp_metadata, 'gather_index', None) is not None
             or torch.cuda.is_current_stream_capturing()):
@@ -42,10 +42,14 @@ def eligible(layer, backend, pool, batch):
 
     if enable_cp_v2() or not is_dsa_prefill_cp_round_robin_split():
         return None
-    context, extent = int(batch.seq_lens_cpu[0]), int(batch.extend_seq_lens_cpu[0])
-    if extent % 8:
+    contexts, extents = tuple(map(int,batch.seq_lens_cpu)),tuple(map(int,batch.extend_seq_lens_cpu))
+    if any(e<=0 or c<e for c,e in zip(contexts,extents)):
         return None
-    layout = scopes().get((layer.layer_id, context, extent // 8))
+
+    context,extent = sum(contexts),sum(extents)
+    if len(extents)>1 or extent%8:
+        return 'paged-ragged',context,extent
+    layout = 'paged-collective-overlap'
     return (layout, context, extent) if layout is not None else None
 
 
@@ -69,10 +73,10 @@ def prepare(store, layer, backend, pool, batch, overlap):
     metadata = backend.forward_metadata
     if metadata.sparse_prefill_cache is None:
         metadata.sparse_prefill_cache = backend._build_sparse_prefill_chunk_cache(
-            batch, metadata.core_attn_metadata, num_qo_tokens=extent // 8)
+            batch, metadata.core_attn_metadata, num_qo_tokens=getattr(batch,"_stack_local_kv_rows",(extent+7)//8))
     cache = metadata.sparse_prefill_cache
-    history = min(context - extent, pool.sliding_window - 1)
-    if cache.num_reqs != 1 or cache.swa_token_ids.numel() != history + extent:
+    history = sum(min(int(c)-int(e),pool.sliding_window-1) for c,e in zip(batch.seq_lens_cpu,batch.extend_seq_lens_cpu))
+    if cache.num_reqs != len(batch.rids) or cache.swa_token_ids.numel() != history + extent:
         return None
     owner = pool._get_layer_owner_rank(layer.layer_id)
     tally(pool.cp_rank, 1)

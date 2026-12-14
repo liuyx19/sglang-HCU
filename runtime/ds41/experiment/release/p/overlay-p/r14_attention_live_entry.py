@@ -91,29 +91,12 @@ def with_scoring_layer(function):
     return forward
 
 
-def create_score_scope(q, width, step, q_lens_cpu, blocks):
+def create_score_scope(q,width,step,q_lens_cpu,blocks):
     import torch
-
-    if (blocks is not None or len(q_lens_cpu) != 1 or q_lens_cpu[0] != q.shape[0]
-            or q.dtype != torch.bfloat16 or q.shape[1:] != (32,128)
-            or torch.cuda.is_current_stream_capturing()):
-        return None
-    matches = {(r['ratio'],r['context'],r['rows']) for r in CONFIG.get('a1', [])}
-    if SCORE_D3.get():
-        matches.update((r['ratio'],r['context'],r['rows']) for r in CONFIG['d3'])
-    for arm in SCORE_J1.get():
-        matches.update((r['ratio'],r['context'],r['rows']) for r in CONFIG[arm])
-    layer = SCORE_LAYER.get()
-    ratio = 1 if layer == 20 else 2 if layer in (2,8,14) else None
-    if ratio is None or not any(r == ratio and (c//r+3)//4*4 == width and n == q.shape[0]
-                                for r,c,n in matches):
-        return None
-    signature = (layer,width,q.shape[0])
-    if signature not in SCORES_OBSERVED:
-        SCORES_OBSERVED.add(signature)
-        print('R14_ATTN_A1',*signature,flush=True)
-    scratch = torch.empty((min(step,q.shape[0]),width),dtype=torch.float32,device=q.device)
-    return scratch
+    if (blocks is not None or not q_lens_cpu or sum(q_lens_cpu)!=len(q) or not (width>0 and step>0)
+            or width%4 or not q.is_cuda or q.shape[1:]!=(32,128) or q.dtype!=torch.bfloat16
+            or torch.cuda.is_current_stream_capturing()):return None
+    return torch.empty((min(step,len(q)),width),dtype=torch.float32,device=q.device)
 
 
 def compute_score(native, scratch, q, kv, weights, start, stop, width, **options):
@@ -163,16 +146,12 @@ def materialize_extra(native, backend, cache, pool, metadata, layer, ratio, batc
     import torch
     from sglang.srt.runtime_context import get_parallel
 
-    choices = {(item['context'],item['rows']) for item in CONFIG.get('a2', [])}
-    if 'c1' in current_arms(batch):
-        choices.update((item['context'],item['rows']) for item in CONFIG['cycle_c1'])
     spans = getattr(batch,'seq_lens_cpu',None)
     source = pool.source_layer_of(layer) if hasattr(pool,'source_layer_of') else None
     # The packed page owner and its staging generation already have their own
     # read-reuse contract. The additional state owns only the materialized view.
     if ('a2' not in current_arms(batch) or ratio != 2 or source not in (2,8,14)
-            or get_parallel().attn_cp_size != 8 or spans is None or len(spans) != 1
-            or (int(spans[0]),indices.shape[0]) not in choices
+            or get_parallel().attn_cp_size != 8 or spans is None or not len(spans)
             or getattr(pool,'_extra_full_read_key',None) != (ratio,source)
             or torch.cuda.is_current_stream_capturing()):
         backend._r14_materialized_extra = None
@@ -182,7 +161,7 @@ def materialize_extra(native, backend, cache, pool, metadata, layer, ratio, batc
         backend._r14_materialized_extra = None
         return native(packed,flat_ids,indices,lengths,output,topk,page,**options)
     # Remapping the same logical IDs may allocate a new tensor on each layer.
-    key = (id(cache),id(cache.compressed[ratio]),source,packed.data_ptr(),
+    key = (id(batch),tuple(map(int,spans)),id(cache),id(cache.compressed[ratio]),source,packed.data_ptr(),
            page_state.selected_pages.data_ptr(),flat_ids.numel(),
            metadata.sparse_raw_indices(ratio).data_ptr(),output.data_ptr(),tuple(output.shape),
            tuple(indices.shape),topk,page)
@@ -219,15 +198,14 @@ def tail_latent(backend, layer, x, batch, total, req, pos, gather, pool_pairs):
     from sglang.srt.layers.cp.utils import enable_cp_v2
     from sglang.srt.runtime_context import get_parallel
 
-    choices = {(item['context'],item['layer']) for item in CONFIG.get('a4', [])}
+    from module_scope_c2_pair_entry import ROWS as full_chunk
     prefix = batch.extend_prefix_lens_cpu
     meta = batch.attn_cp_metadata
-    if ('a4' not in current_arms(batch) or total not in (31696,30624) or x.shape != (total//8,5120)
+    if ('a4' not in current_arms(batch) or (total<=0 or total%16 or total==full_chunk) or x.shape != (total//8,5120)
             or x.dtype != torch.bfloat16 or not x.is_cuda
             or torch.cuda.is_current_stream_capturing() or prefix is None
             or len(prefix) != 1 or int(prefix[0]) % 2
             or list(batch.extend_seq_lens_cpu) != [total]
-            or (int(prefix[0])+total, layer.layer_id) not in choices
             or not batch.forward_mode.is_context_parallel_extend()
             or not is_dsa_prefill_cp_round_robin_split() or enable_cp_v2() or meta is None
             or getattr(meta, 'gather_index', None) is not None):

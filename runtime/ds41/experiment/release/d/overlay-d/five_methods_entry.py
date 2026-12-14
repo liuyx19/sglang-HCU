@@ -15,6 +15,8 @@ if os.environ.get('SCNET_FIVE_PARENT'):
 from tokenizer_candidate import install
 
 install()
+from xp_chat import install_chat
+install_chat()
 
 if __name__ == '__main__':
     from sglang.cli.main import main

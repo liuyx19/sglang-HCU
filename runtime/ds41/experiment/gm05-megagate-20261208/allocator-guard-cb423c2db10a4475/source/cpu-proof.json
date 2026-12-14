@@ -1,0 +1,22 @@
+{
+  "CPU_only": true,
+  "torch_not_imported": true,
+  "no_GPU_or_remote": true,
+  "actual_header_contract_verified": true,
+  "forged_header_rejected": true,
+  "classification_fact_masks_exhaustive": 8192,
+  "error_masks_exhaustive": 8192,
+  "preforged_ACCEPTED_masks_exhaustive": 8192,
+  "all_13_missing_fact_negatives": true,
+  "cpp_policy_executable_sha256": "4584f6a30aee5816ac7a7500c1913148ed9062bde61dbd5d70b41b0d2d34710c",
+  "cpp_policy_stdout": "16384 exhaustively checked bitmasks + forged ACCEPTED cases\n",
+  "source_readonly_static_contract": true,
+  "ABI_compile_or_device_validation": false,
+  "source_sha256": {
+    "build.py": "d7642f57b9b57c45745a05b80031a24af26b8a453bfc7a1cba3919bfe7b0160c",
+    "native_guard.cpp": "fb83fe9ee37f3c8cdff1ea9e0dab9728f016a0047c3893184af817c3e31f9d81",
+    "policy.hpp": "c0ac123a1066b30f9c15560a30d87999854774adf68d6cbf2dfbb78a5825bbc7",
+    "test_cpu.py": "019d3fbb173aa4b42cfaf6166933c3c878ad57d3f46032ac098400dcd93601ca",
+    "test_policy.cpp": "2fa5c7e182c59ec54b0e855101c9429a7d8af00930190cabd997f5a925e08714"
+  }
+}

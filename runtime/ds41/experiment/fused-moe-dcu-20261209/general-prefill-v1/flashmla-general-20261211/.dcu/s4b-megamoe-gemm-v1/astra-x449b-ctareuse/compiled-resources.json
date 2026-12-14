@@ -1,0 +1,45 @@
+{
+  "astra-x449b-ctareuse": {
+    "path": "/experiment/fused-moe-dcu-20261209/general-prefill-v1/flashmla-general-20261211/.dcu/s4b-megamoe-gemm-v1/astra-x449b-ctareuse/mega.so",
+    "library_sha256": "d8832769c0579d1675cdcb55062bd576be70bb8fea088a681d66a7032b0b7f23",
+    "hsaco_sha256": "c78ba00b3c5410cca0837539e5e466d25a0a95d120b7036807f1f4a05f02b305",
+    "kernels": [
+      {
+        "name": "_Z42routed_moe_tasks_sharedconsumer05_admittedILb1EEv4Args10RawInput30P9TaskState11BalanceMeta",
+        "vgpr_count": 250,
+        "sgpr_count": 106,
+        "group_segment_fixed_size": 32,
+        "private_segment_fixed_size": 8,
+        "vgpr_spill_count": 0,
+        "sgpr_spill_count": 29,
+        "wavefront_size": 64,
+        "bytes": 241864,
+        "code_sha256": "4d87a23384f0ebdba9aa925ba4d102f2968d3846208acd03aaa97bf51f52a29b"
+      },
+      {
+        "name": "_Z33routed_moe_tasks_sharedconsumer05ILb1EEv4Args10RawInput30P9TaskState11BalanceMeta",
+        "vgpr_count": 252,
+        "sgpr_count": 106,
+        "group_segment_fixed_size": 32,
+        "private_segment_fixed_size": 8,
+        "vgpr_spill_count": 0,
+        "sgpr_spill_count": 32,
+        "wavefront_size": 64,
+        "bytes": 244292,
+        "code_sha256": "85e418a0badae38da68e8ab01180300c1151692ce65cdb9dcea647bfaf71d96e"
+      },
+      {
+        "name": "_Z33routed_moe_tasks_sharedconsumer05ILb0EEv4Args10RawInput30P9TaskState11BalanceMeta",
+        "vgpr_count": 256,
+        "sgpr_count": 108,
+        "group_segment_fixed_size": 32,
+        "private_segment_fixed_size": 8,
+        "vgpr_spill_count": 0,
+        "sgpr_spill_count": 84,
+        "wavefront_size": 64,
+        "bytes": 252188,
+        "code_sha256": "033b7a96d69fa266b5dd2e5b834824e8cbce9c06e72ccee3f6388a1fd8994758"
+      }
+    ]
+  }
+}

@@ -12,15 +12,9 @@ MODEL = 'sglang.srt.models.deepseek_v4'
 SEEN = set()
 
 
-def available_step(q, width, previous, q_lens_cpu, candidate_blocks, layer):
-    if (candidate_blocks is not None or tuple(q.shape[1:])!=(32,128)
-            or len(q_lens_cpu)!=1 or int(q_lens_cpu[0])!=q.shape[0]):
-        return previous
-    ratio = 1 if layer==20 else 2 if layer in (2,8,14) else 0
-    proposed = STEPS.get((ratio,width,q.shape[0]),previous)
-    if proposed<=previous or proposed*10>previous*18:
-        return previous
-    return proposed
+def available_step(q,width,previous,q_lens_cpu,candidate_blocks,layer):
+    from general_index_geometry import enlarged_limit
+    return enlarged_limit(q,width,previous,q_lens_cpu,candidate_blocks,layer)
 
 
 def choose_step(q, width, previous, q_lens_cpu, candidate_blocks, layer):
@@ -116,7 +110,7 @@ def project(module, x):
     prequant = isinstance(x,Int8PerTokenInput)
     operand=x.x if prequant else x
     if (not isinstance(operand,torch.Tensor) or operand.dtype!=torch.bfloat16
-            or tuple(operand.shape) not in {(4096,1280),(3962,1280),(3828,1280)}
+            or operand.ndim != 2 or operand.shape[1] != 1280 or operand.shape[0] < 32
             or not operand.is_contiguous()):
         return layer(x)
     scheme=getattr(layer,'scheme',None)
@@ -133,6 +127,8 @@ def project(module, x):
 
     qint,scale=(x.q,x.scale) if prequant else per_token_quant_int8(x)
     w=layer.weight.t().contiguous()
+    import stack_evidence as evidence
+    if evidence.folder:evidence.hit("q-projection",len(operand))
     candidate=quant_ops.blaslt_scaled_mm(qint,w,scale_a=scale,scale_b=layer.weight_scale,
                                          out_dtype=operand.dtype,bias=None)
     if diagnostic:

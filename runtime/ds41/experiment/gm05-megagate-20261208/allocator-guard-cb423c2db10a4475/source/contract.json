@@ -1,0 +1,24 @@
+{
+  "contract": "native-allocator-storage-provenance-v1",
+  "actual_headers_snapshot_sha256": "aaeed380467fc3981ab8cc81008430784dda44c827265bcdf7d9d91d1b897f15",
+  "actual_headers": {
+    "include/c10/hip/HIPCachingAllocator.h": "0d346e672d3fdb8e0f4ed5bcd298b1bc3b3c543631cdf621d1f75ef0e8ec5d17",
+    "include/c10/cuda/CUDACachingAllocator.h": "ed42e5239ddd420ba0f1e726f017e3f2ae21329f168bb9e8848b8fe2aa27bb94",
+    "include/c10/core/Allocator.h": "aa8cbf419b1be8a1085d6bc3ced1b42ba13f2408de632423f0b6d709193a50ce"
+  },
+  "source_sha256": {
+    "native_guard.cpp": "fb83fe9ee37f3c8cdff1ea9e0dab9728f016a0047c3893184af817c3e31f9d81",
+    "policy.hpp": "c0ac123a1066b30f9c15560a30d87999854774adf68d6cbf2dfbb78a5825bbc7"
+  },
+  "classifier": "classify_storage(tensor,owner_device)->uint64",
+  "ACCEPTED": 8192,
+  "REQUIRED": 8191,
+  "READ_ERROR": 2147483648,
+  "pynccl_source_sha256": "cec2f1df527cc2c5569bcd555734bc1b97f7ce2280c33b099e1a6b5accb93c22",
+  "actual_symm_flags": {
+    "enable_symm_mem": false,
+    "enable_torch_symm_mem": false
+  },
+  "GPU_operations": false,
+  "binding_sha256": "321852a9feed1623d5484294f8d851bb5be2b5f2e35af422bfcaf9866f9d9188"
+}

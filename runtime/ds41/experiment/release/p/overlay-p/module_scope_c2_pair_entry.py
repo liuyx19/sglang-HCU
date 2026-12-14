@@ -69,7 +69,7 @@ def prepare(backend, layer, x, batch, total, req, pos, pool_pairs, gather):
     assert projected.shape == (LOCAL, 2 * WIDTH) and projected.dtype == torch.float32
     rids = getattr(batch, 'rids', None)
     context = int(batch.seq_lens_cpu[0]) if AUDIT and rids and rids[0].startswith(f'scnet-c2pair-{AUDIT}-') else None
-    audit = context in (32768, 98304, 229376)
+    audit = context is not None
     if audit:
         expected, expected_ring, ring_rows = compare_reference(
             backend, layer, projected, batch, req, pos, padding, state, pool_pairs, gather,

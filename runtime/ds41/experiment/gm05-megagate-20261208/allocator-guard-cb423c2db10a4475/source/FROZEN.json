@@ -1,0 +1,22 @@
+{
+  "status": "CPU-only draft frozen for independent review; actual DTK Torch extension compilation and bounded device Doctor pending",
+  "classification_only": true,
+  "record_stream_implemented": false,
+  "production_or_MoE_changes": false,
+  "remote_or_GPU_executed": false,
+  "actual_Torch_ABI_compiled": false,
+  "api": "classify_storage(tensor,owner_device)->uint64",
+  "ACCEPTED": 8192,
+  "source_sha256": {
+    "build.py": "d7642f57b9b57c45745a05b80031a24af26b8a453bfc7a1cba3919bfe7b0160c",
+    "contract.json": "834631c0b9dd95e0b362a0b019de9c3130114e50cad35b6e4d707984f64787d7",
+    "cpu-proof.json": "dfd3a0b78928b884b43e9a52c31467c8dceadb1786ed33d48ed1e9dac08ae9f7",
+    "native_guard.cpp": "fb83fe9ee37f3c8cdff1ea9e0dab9728f016a0047c3893184af817c3e31f9d81",
+    "policy.hpp": "c0ac123a1066b30f9c15560a30d87999854774adf68d6cbf2dfbb78a5825bbc7",
+    "README.md": "f39cf859b16395442fc463c7835bd3fac88c2cce47924b76a55c42e7dc0a8d9e",
+    "test_cpu.py": "019d3fbb173aa4b42cfaf6166933c3c878ad57d3f46032ac098400dcd93601ca",
+    "test_policy.cpp": "2fa5c7e182c59ec54b0e855101c9429a7d8af00930190cabd997f5a925e08714"
+  },
+  "binding_sha256": "321852a9feed1623d5484294f8d851bb5be2b5f2e35af422bfcaf9866f9d9188",
+  "not_self_independently_reviewed": true
+}

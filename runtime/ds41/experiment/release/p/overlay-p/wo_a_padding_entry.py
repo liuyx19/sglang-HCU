@@ -7,8 +7,7 @@ import sys
 
 
 TARGET = "sglang.srt.layers.quantization.w8a8_int8"
-R0_TAIL_ROWS = (3828, 3962)
-FULL_ROWS = 4096
+ROW_ALIGNMENT = 256
 
 
 def install_row_bucket(module):
@@ -18,15 +17,16 @@ def install_row_bucket(module):
     @functools.wraps(original)
     def grouped(inputs, layer, groups, rank):
         rows = inputs.shape[0]
-        if (rows not in R0_TAIL_ROWS or groups != 8 or rank != 1024
+        bucket = (rows + ROW_ALIGNMENT - 1) // ROW_ALIGNMENT * ROW_ALIGNMENT
+        if (rows == bucket or (bucket - rows)*12 > rows or groups != 8 or rank != 1024
                 or tuple(inputs.shape[1:]) != (8, 4096)):
             return original(inputs, layer, groups, rank)
-        aligned = inputs.new_empty((FULL_ROWS, *inputs.shape[1:]))
+        aligned = inputs.new_empty((bucket, *inputs.shape[1:]))
         aligned[:rows].copy_(inputs)
         aligned[rows:].zero_()
         output = original(aligned, layer, groups, rank)[:rows]
         if rows not in reported:
-            print(f"WO_A_ROW_BUCKET original={rows} kernel_rows={FULL_ROWS}", flush=True)
+            print(f"WO_A_ROW_BUCKET original={rows} kernel_rows={bucket}", flush=True)
             reported.add(rows)
         return output
 

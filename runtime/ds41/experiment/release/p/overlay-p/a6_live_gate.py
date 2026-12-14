@@ -14,7 +14,7 @@ from r14_attention_m141_c1_live import HELPERS, CHUNK, PAGE, History, check
 
 BACKEND = 'sglang.srt.layers.attention.deepseek_v4_backend'
 A8 = os.environ.get('SCNET_A8_C2') == '1'
-MIN_CONTEXT = int(os.environ.get('SCNET_A6_MIN_CONTEXT', '0'))
+
 with open(os.environ['SCNET_A6_CONTROL'], 'r+b', buffering=0) as control:
     shared = mmap.mmap(control.fileno(), 4096, access=mmap.ACCESS_WRITE)
 
@@ -48,15 +48,18 @@ def launch(backend, pool, layer, batch):
             or pool.request_window is not None or torch.cuda.is_current_stream_capturing()):
         return
     extents, contexts = batch.extend_seq_lens_cpu, batch.seq_lens_cpu
-    if (not batch.forward_mode.is_context_parallel_extend() or extents is None or len(extents) != 1
-            or contexts is None or len(contexts) != 1 or not batch.rids or len(batch.rids) != 1):
+    if (not batch.forward_mode.is_context_parallel_extend() or extents is None or contexts is None
+            or not batch.rids or len(extents)!=len(contexts) or len(extents)!=len(batch.rids)):
         return
-    context, extent = int(contexts[0]), int(extents[0])
-    prefix = context - extent
-    page = pool.get_extra_key_page_size(layer_id)
-    if (extent < 30000 or extent % 8 or not MIN_CONTEXT <= context <= 262144 or prefix < 0 or prefix % CHUNK
-            or page != PAGE // ratio or pool.get_extra_key_layout(layer_id).name != 'V4'):
+    ends,adds=tuple(map(int,contexts)),tuple(map(int,extents))
+    page=pool.get_extra_key_page_size(layer_id)
+    if (min(adds)<pool.cp_size or any(n<e for n,e in zip(ends,adds))
+            or page!=PAGE//ratio or pool.get_extra_key_layout(layer_id).name!='V4'):
         return
+    packed=len(ends)>1
+    context=ends if packed else ends[0]
+    extent=sum(adds)
+    prefix=0 if packed else context-extent
     mode = shared[0]
     if mode == 0:
         tally(pool.cp_rank, 0)
@@ -68,7 +71,7 @@ def launch(backend, pool, layer, batch):
     from sglang.srt.mem_cache.cp_cache_layer_split import deepseek_v4_pool as installed
 
     cache = backend.forward_metadata.sparse_prefill_cache
-    if cache is None or cache.num_reqs != 1 or not envs.SGLANG_OPT_FLASHMLA_SPARSE_PREFILL.get():
+    if cache is None or cache.num_reqs != len(ends) or not envs.SGLANG_OPT_FLASHMLA_SPARSE_PREFILL.get():
         return
     read_indices = cache.ensure_compressed(ratio, backend.forward_metadata.core_attn_metadata.page_table,
                                            page).flat_token_ids
@@ -80,15 +83,22 @@ def launch(backend, pool, layer, batch):
         lower_bytes = max((x.nbytes for x in alternatives if x is not None and x.data_ptr() == arena.data_ptr()), default=0)
         page_bytes = arena.stride(0) * arena.element_size()
         start = (lower_bytes + page_bytes - 1) // page_bytes
-    logical = context // ratio
-    pages = (logical + page - 1) // page
-    if start + pages > arena.shape[0] or read_indices.numel() != logical:
+    # The sparse backend supports compact segments as well as a fixed padded
+    # stride per sequence. Each segment starts on its own physical page.
+    lengths=[max(1,n//ratio) for n in ends]
+    strides=lengths if getattr(cache,'compact_seq_lens_cpu',None) is not None else [max(lengths)]*len(ends)
+    pages=sum((n+page-1)//page for n in lengths)
+    if start+pages>arena.shape[0] or read_indices.numel()!=sum(strides):
         return
-
-    rid = batch.rids[0]
-    prior = History(rid, layer_id, prefix, arena.data_ptr(), start)
-    warm = prefix // page if ratio == 1 and getattr(pool, '_a6_history', None) == prior else 0
-    physical = (read_indices[::page] // page).long().contiguous()
+    rid=tuple(batch.rids) if packed else batch.rids[0]
+    prior=History(rid,layer_id,prefix,arena.data_ptr(),start)
+    warm=prefix//page if not packed and ratio==1 and getattr(pool,'_a6_history',None)==prior else 0
+    base=0
+    chunks=[]
+    for length,pitch in zip(lengths,strides):
+        chunks.append(read_indices[base:base+length:page])
+        base+=pitch
+    physical=((torch.cat(chunks) if packed else chunks[0])//page).long().contiguous()
     selected = torch.full((start + pages,), -1, device=physical.device, dtype=torch.int32)
     selected[start:].copy_(physical)
     transfer = arena[start:start + pages]
@@ -111,6 +121,8 @@ def launch(backend, pool, layer, batch):
                 with comm.change_state(enable=True):
                     comm.broadcast(incoming, owner)
             physical.record_stream(torch.cuda.current_stream(physical.device))
+    import stack_evidence as evidence
+    if evidence.folder:evidence.hit("early-pages",layer_id,len(ends),pages,warm)
     pool._a6_pending = Pending(History(rid, layer_id, context, arena.data_ptr(), start), ratio, page, transfer,
                                selected, physical, read_indices, pool._pool_num_pages(cache_pool),
                                owner_buffer, owner, warm, mode == 2)
@@ -119,9 +131,12 @@ def launch(backend, pool, layer, batch):
 def finish(pool, batch, layer, indices, **kwargs):
     pending = getattr(pool, '_a6_pending', None)
     if pending is None:
+        if layer==20:pool._a6_history=None
         return pool.prefetch_low_ratio_extra_layer(layer, indices, **kwargs)
-    if (pending.history.layer != layer or pending.history.rid != batch.rids[0]
-            or pending.history.stop != int(batch.seq_lens_cpu[0])):
+    packed=len(batch.rids)>1
+    rid=tuple(batch.rids) if packed else batch.rids[0]
+    stop=tuple(map(int,batch.seq_lens_cpu)) if packed else int(batch.seq_lens_cpu[0])
+    if (pending.history.layer!=layer or pending.history.rid!=rid or pending.history.stop!=stop):
         raise RuntimeError('C1 transfer was not consumed by its originating chunk')
     from sglang.srt.mem_cache.cp_cache_layer_split import deepseek_v4_pool as installed
 
@@ -139,7 +154,15 @@ def finish(pool, batch, layer, indices, **kwargs):
         pool._a6_history = pending.history
     tally(pool.cp_rank, 1)
     if pending.audit:
-        if pending.ratio == 1:
+        if packed:
+            # Compare actual physical source bytes with the resulting staged
+            # bytes, independently on each page at the owner.
+            pool._broadcast_slots.finish('extra',layer)
+            if pending.owner_buffer is not None:
+                for lo in range(0,len(pending.physical_pages),32):
+                    src=pending.owner_buffer.index_select(0,pending.physical_pages[lo:lo+32])
+                    assert torch.equal(src,pending.transfer[lo:lo+32])
+        elif pending.ratio == 1:
             check(pool, layer, pending.history.stop, pending.warm, pending.transfer, pending.owner_buffer,
                   pending.owner_rank, pending.physical_pages, pending.read_indices, pending.selected, pending.max_pages)
         else:

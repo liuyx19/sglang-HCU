@@ -45,20 +45,55 @@ def spec():
     epoch=struct.unpack_from('<Q',CONTROL,8)[0]
     if epoch!=EPOCH:
         SPEC=json.loads((ROOT/'suite-plan.json').read_text());EPOCH=epoch
+        import stack_evidence
+        stack_evidence.configure(SPEC.get("fused_expert",{}).get("general_witness"))
     return SPEC
 
+"""Batch metadata shared by the FFN producer, router and complete expert consumer."""
+from dataclasses import dataclass
+
+@dataclass(frozen=True, slots=True)
+class PrefillRows:
+    rows_by_rank: tuple
+    rank: int
+    # When CP pads activations to a common extent, Gate receives the runtime's
+    # valid-token tensor. Do not infer a per-sequence row mask from prompt length.
+    padded_extent: int
+
+def batch_rows(batch, rows, capacity):
+    if batch is None or getattr(batch,'encoder_swa_replay',False):
+        return None
+    if not batch.forward_mode.is_extend_without_speculative():
+        return None
+    from sglang.srt.runtime_context import get_parallel
+    rank=get_parallel().attn_cp_rank
+    meta=getattr(batch,'attn_cp_metadata',None)
+    counts=getattr(meta,'per_rank_actual_token',None)
+    if counts is not None:
+        if len(counts)!=8:return None
+        counts=tuple(int(n) for n in counts)
+        if min(counts)<0 or max(counts)>capacity:return None
+        if rows not in (counts[rank],max(counts)):return None
+    else:
+        # Without CP the schedule is replicated across the EP group.
+        if not 0<=rows<=capacity:return None
+        counts=(rows,)*8
+    view=getattr(batch,'_general_moe_rows',None)
+    if view is None or view.rows_by_rank!=counts or view.padded_extent!=rows or view.rank!=rank:
+        view=PrefillRows(counts,rank,rows)
+        batch._general_moe_rows=view
+    return view
+
 def eligible(moe,x,batch):
-    return (batch is not None and batch.forward_mode.is_extend_without_speculative()
-            and len(batch.seq_lens_cpu)==1
-            and not getattr(batch,'encoder_swa_replay',False) and x.shape[0] in (3828,3962,4096)
-            and x.shape[1]==5120 and int(moe.layer_id)<=20)
+    if CONTROL[0]==3 and spec().get('general_prefill'):
+        return (x.ndim==2 and x.shape[1]==5120 and int(moe.layer_id) in range(21)
+                and batch_rows(batch,len(x),4096) is not None)
+    return False
 
 def current(moe,x,batch):
-    return dict(layer=int(moe.layer_id),context=int(batch.seq_lens_cpu[0]),rows=len(x))
+    return dict(layer=int(moe.layer_id),context=int(batch.seq_lens_cpu[0]) if len(batch.seq_lens_cpu) else 0,rows=len(x))
 
-def selected(info,plan):
-    return (info['layer'] in plan.get('layers',list(range(21)))
-            and info['context'] in plan.get('contexts',[32768,130000,260000]))
+def selected(info,plan):return info['layer'] in plan['layers']
 
 def observe(moe,batch,x,ids,weights):
     if CONTROL[0]!=1 or not eligible(moe,x,batch):return

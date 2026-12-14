@@ -46,25 +46,12 @@ def with_layer(function,path):
 
 
 def spans(q,width,offset,step,counts,blocks):
-    if ACTIVE.get() and blocks is None and len(counts)==1 and counts[0]==offset==q.shape[0]:
-        import torch
-        from sglang.srt.runtime_context import get_parallel
-        from r14_attention_live_entry import SCORE_AUDIT,SCORE_LAYER
-
-        if not torch.cuda.is_current_stream_capturing():
-            scope = (SCORE_LAYER.get(),width,get_parallel().attn_cp_rank,offset,step)
-            plan = plans().get(scope)
-            if plan is not None:
-                PLAN.set(plan)
-                result = []
-                start = 0
-                for count in plan['bands']:
-                    result.append((start,start+count))
-                    start += count
-                if SCORE_AUDIT.get():
-                    print('R14_M19_PLAN',*scope,flush=True)
-                return result
-    return ((start,min(start+step,offset)) for start in range(0,offset,step))
+    from general_index_geometry import band_sizes
+    if blocks is not None or not ACTIVE.get() or not offset or sum(counts)!=offset:
+        return ((start,min(start+step,offset)) for start in range(0,offset,step))
+    sizes=band_sizes(offset,step);start=0;ranges=[]
+    for n in sizes:ranges.append((start,start+n));start+=n
+    return ranges
 
 
 def transform(source):

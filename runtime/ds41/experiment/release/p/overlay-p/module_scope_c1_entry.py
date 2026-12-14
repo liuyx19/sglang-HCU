@@ -13,33 +13,9 @@ AUDIT_NONCE = os.environ.get('SCNET_C1_AUDIT_NONCE')
 ROUTE_DIR = os.environ.get('SCNET_C1_ROUTE_DIR')
 
 
-def prepare_c1(layer, x, batch, total, gather):
-    import torch
-    from sglang.srt.runtime_context import get_parallel
-
-    if (MODE not in ('gather-projection', 'gather-normalized') or layer.compress_ratio != 1
-            or get_parallel().attn_cp_size != 8 or total != 32768
-            or x.shape != (4096, 5120) or x.dtype != torch.bfloat16 or not x.is_cuda
-            or torch.cuda.is_current_stream_capturing()):
-        return None
-
-    compressor = layer.compressor
-    projected, _ = compressor.project(x.contiguous())
-    stream = torch.cuda.current_stream()
-    if MODE == 'gather-normalized':
-        latent = gather(compressor.finish(projected).contiguous(), batch, stream)[:total]
-    else:
-        latent = compressor.finish(gather(projected.contiguous(), batch, stream)[:total])
-
-    rids = getattr(batch, 'rids', None)
-    if AUDIT_NONCE and rids and rids[0].startswith(f'scnet-c1-{AUDIT_NONCE}-'):
-        context = int(batch.seq_lens_cpu[0])
-        if context in (32768, 98304, 229376):
-            reference_input = gather(x.contiguous(), batch, stream)[:total]
-            reference = compressor.finish(compressor.project(reference_input)[0])
-            print('MODULE_SCOPE_C1_LIVE', layer.layer_id, get_parallel().attn_cp_rank, context,
-                  int(torch.equal(reference, latent)), flush=True)
-    return latent
+def prepare_c1(layer,x,batch,total,gather):
+    from general_compressor import c1
+    return c1(layer,x,batch,total,gather)
 
 
 def transform(source):
@@ -80,7 +56,7 @@ def capture_experts(moe, ids, weights, batch):
         return
     layer = moe.layer_id
     context = int(batch.seq_lens_cpu[0])
-    if layer not in (1, 8, 14, 20) or context not in (32768, 98304, 229376):
+    if layer not in (1, 8, 14, 20):
         return
 
     from sglang.srt.eplb.expert_location import get_global_expert_location_metadata

@@ -11,8 +11,6 @@ def audit_projection(layer, x, batch, total, gather, projected):
     if not AUDIT_NONCE or not batch.rids or not batch.rids[0].startswith(f'scnet-c2-{AUDIT_NONCE}-'):
         return
     context = int(batch.seq_lens_cpu[0])
-    if context not in (32768, 98304, 229376):
-        return
 
     import torch
     from sglang.srt.runtime_context import get_parallel
@@ -22,32 +20,9 @@ def audit_projection(layer, x, batch, total, gather, projected):
     print('MODULE_SCOPE_C2_LIVE', layer.layer_id, get_parallel().attn_cp_rank, context, *exact, flush=True)
 
 
-def project_before_gather(layer, x, batch, total, gather):
-    import torch
-    from sglang.srt.runtime_context import get_parallel
-
-    variant = os.environ.get('SCNET_CP_COMPRESSOR_PROJECTION')
-    cp = get_parallel().attn_cp_size
-    if (variant not in ('gather-together', 'gather-separately') or cp != 8
-            or total != 32768 or x.shape != (total // cp, 5120)
-            or x.dtype != torch.bfloat16 or not x.is_cuda
-            or layer.compress_ratio != 2 or torch.cuda.is_current_stream_capturing()):
-        return None
-
-    stream = torch.cuda.current_stream()
-    compressor = layer.compressor
-    if variant == 'gather-together' and compressor.use_fused_gate:
-        projected = compressor.project_fused(x.contiguous())
-        output = gather(projected, batch, stream)[:total].split(512, dim=-1)
-    else:
-        kv, score = compressor.project(x.contiguous())
-        if variant == 'gather-separately':
-            output = tuple(gather(part.contiguous(), batch, stream)[:total] for part in (kv, score))
-        else:
-            gathered = gather(torch.cat((kv, score), dim=-1), batch, stream)[:total]
-            output = tuple(part.contiguous() for part in gathered.split(512, dim=-1))
-    audit_projection(layer, x, batch, total, gather, output)
-    return output
+def project_before_gather(layer,x,batch,total,gather):
+    from general_compressor import c2
+    return c2(layer,x,batch,total,gather)
 
 
 def transform(source):

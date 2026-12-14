@@ -19,21 +19,19 @@ def qualify(layer, batch):
             or not batch.forward_mode.is_extend_without_speculative()
             or not getattr(backend, 'skip_late_layers', False)
             or getattr(batch, 'encoder_swa_replay', False)
-            or len(getattr(batch, 'rids', ())) != 1):
+            or not getattr(batch,'rids',None)):
         return 0
-    if not hasattr(batch, '_five_prompt_length'):
-        file = ROOT / (sha256(batch.rids[0].encode()).hexdigest() + '.json')
-        try:
-            batch._five_prompt_length = json.loads(file.read_text())['length']
-        except (OSError, ValueError, KeyError):
-            batch._five_prompt_length = 0
-    length = batch._five_prompt_length
-    processed = int(batch.seq_lens_cpu[0])
-    # The next chunks must replace the whole 128-token DSpark context window.
-    if length - processed < 128:
+    lengths = getattr(batch,'orig_seq_lens_cpu',None)
+    ends = getattr(batch,'seq_lens_cpu',None)
+    if lengths is None or ends is None or len(lengths)!=len(ends) or len(ends)!=len(batch.rids):
         return 0
-    if sum(batch.extend_seq_lens_cpu) != 32768:
+    if any(int(total)-int(end)<128 for total,end in zip(lengths,ends)):
         return 0
+    if getattr(batch,'return_logprob',False) or getattr(batch,'return_hidden_states',False) or getattr(batch,'return_pooled_hidden_states',False):
+        return 0
+    import stack_evidence as evidence
+    if evidence.folder:evidence.hit("terminal-prune",len(ends),sum(map(int,batch.extend_seq_lens_cpu)))
+    batch._five_prompt_length=tuple(map(int,lengths))
     return CONTROL.read_bytes()[0]
 
 
@@ -137,4 +135,5 @@ def transform(source):
                 if qualify(self, forward_batch) & 4:
                     audit(self.self_attn, x, quantized[0] if quantized else None, positions, forward_batch)
 ''' + anchor, 1)
-    return source[:start] + body + source[stop:]
+    from terminal_rows import transform as row_transform
+    return row_transform(source[:start] + body + source[stop:])

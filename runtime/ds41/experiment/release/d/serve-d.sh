@@ -3,6 +3,7 @@ set -euo pipefail
 role=$1; host_ip=$2; interface=$3; hcas=$4
 cd "$(dirname "${BASH_SOURCE[0]}")"
 source ./common.sh
+export XP_TRUSTED_PROXY="${DS41_ROUTER_IP:?}" XP_ROLE=d XP_CONTROL=/experiment/release/live.json
 export SGLANG_DSV41_INT8_SERVICE_OPT=1 SGLANG_HCU_OPT_ENGRAM_GATE=1 SGLANG_USE_W4A8_MASKED_HIPC=1
 export SGLANG_HEALTH_CHECK_TIMEOUT=10000 SGLANG_HCU_FUSED_MHC_BOUNDARY=1
 export SCNET_FIVE_CONTROL=/experiment/moe-seven-20261130/parent-controls/d-SCNET_FIVE_CONTROL.bin

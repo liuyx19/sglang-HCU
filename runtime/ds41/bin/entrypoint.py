@@ -12,45 +12,45 @@ import sys
 
 INSTALL=Path('/opt/ds41')
 RUNTIME=Path('/run/ds41')
-VERSION='ds41-gfx936-megamoe'
+VERSION='X449E'
 
 
 def payload_digest():
     return hashlib.sha256((INSTALL/'manifest.json').read_bytes()).hexdigest()
 
 
-def fusion_proof():
-    return os.environ.get('DS41_FUSION_PROOF') == '1'
-
-
-def initialize():
+def initialize(role):
+    import activate
     RUNTIME.mkdir(parents=True,exist_ok=True)
-    with (RUNTIME/'.initialize.lock').open('a') as f:
-        fcntl.flock(f,fcntl.LOCK_EX)
-        marker=RUNTIME/'release.json'
-        if marker.exists():
-            assert json.loads(marker.read_bytes())['version']==VERSION,'Use a separate empty runtime directory for another release.'
-            if (RUNTIME/'manifest.sha256').read_text().strip() != payload_digest():
-                raise ValueError('Runtime directory was initialized with a different release payload.')
-            if bool(json.loads(marker.read_bytes()).get('fusion_proof')) != fusion_proof():
-                raise ValueError('Use a separate runtime directory when changing DS41_FUSION_PROOF.')
-            return
-        for name in ('home','cache','tmp','witness','logs'):(RUNTIME/name).mkdir(exist_ok=True)
-        target=RUNTIME/'experiment'
+    lock=(RUNTIME/'.active.lock').open('a')
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    os.set_inheritable(lock.fileno(),True)
+    marker=RUNTIME/'release.json'
+    if marker.exists():
+        saved=json.loads(marker.read_bytes())
+        if saved.get('role')!=role or saved.get('manifest_sha256')!=payload_digest():
+            raise ValueError('Choose an empty runtime directory for this release and role.')
+    for name in ('ready.json','failed.json'):
+        (RUNTIME/name).unlink(missing_ok=True)
+    for name in ('home','cache','tmp','witness','logs'):(RUNTIME/name).mkdir(exist_ok=True)
+    if role in ('p','d'):
+        target=Path('/experiment')
+        if target.is_symlink():raise ValueError('Use a dedicated runtime directory')
+        if any(target.iterdir()) and not marker.exists():
+            raise ValueError('First launch requires an empty experiment directory')
+        state=target/'release/activation'
+        if state.is_dir():
+            if state.is_symlink() or state.parent.is_symlink():raise ValueError('Bad activation path')
+            import time
+            state.rename(target/('previous-'+str(time.time_ns())))
         shutil.copytree(INSTALL/'experiment',target,dirs_exist_ok=True)
         for name in ('moe-seven-20261130/requests','prefill-next-20261126-moditer07-merge/route-capture'):
             (target/name).mkdir(parents=True,exist_ok=True)
-        for p in target.rglob('*.bin'):p.chmod(0o644)
-        if fusion_proof():
-            p = target/'release/controls/suite-plan.json'
-            plan = json.loads(p.read_bytes())
-            plan['fused_expert']['development_ack'] = '/run/ds41/witness/megamoe'
-            plan['flashmla_r20']['library_ack'] = '/run/ds41/witness/flashmla'
-            p.write_text(json.dumps(plan, indent=2))
-        (RUNTIME/'manifest.sha256').write_text(payload_digest()+'\n')
-        temporary = RUNTIME/'release.json.tmp'
-        temporary.write_text(json.dumps(dict(version=VERSION, fusion_proof=fusion_proof())))
-        temporary.replace(marker)
+        activate.stage(role)
+    temporary=RUNTIME/'release.json.tmp'
+    temporary.write_text(json.dumps(dict(version=VERSION,role=role,manifest_sha256=payload_digest())))
+    temporary.replace(marker)
+    return lock
 
 
 def cpu_list(text):
@@ -96,12 +96,14 @@ def main():
         p.add_argument('--port',type=int,default=port)
         p.add_argument('--bootstrap-port',type=int,default=9998)
         p.add_argument('--tokenizer-cpus')
+        p.add_argument('--router-ip',required=True)
+        p.add_argument('--router-port',type=int,default=15888)
         p.add_argument('--dry-run',action='store_true')
     p=sub.add_parser('pdroute')
     p.add_argument('--prefill',required=True)
     p.add_argument('--decode',required=True)
     p.add_argument('--host',default='0.0.0.0')
-    p.add_argument('--port',type=int,default=9000)
+    p.add_argument('--port',type=int,default=15888)
     p.add_argument('--bootstrap-port',type=int,default=9998)
     p.add_argument('--dry-run',action='store_true')
     p=sub.add_parser('verify')
@@ -118,7 +120,7 @@ def main():
             assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==digest,relative
         if args.model:check_model()
         print(json.dumps(dict(version=VERSION,files=len(manifest['files']),verified=True)));return
-    initialize()
+    runtime_lock=initialize(args.role)
     os.environ.update(HOME=str(RUNTIME/'home'),TMPDIR=str(RUNTIME/'tmp'),
                       HF_HOME=str(RUNTIME/'cache/huggingface'),HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1')
     if args.role=='pdroute':
@@ -127,6 +129,8 @@ def main():
              '--host',args.host,'--port',str(args.port),'--worker-startup-timeout-secs','1800',*extra]
     else:
         check_model()
+        import ipaddress
+        os.environ['DS41_ROUTER_IP']=str(ipaddress.IPv4Address(args.router_ip))
         if args.host_ip in ('0.0.0.0','::'):raise ValueError('--host-ip must be the node address reachable by its PD peer.')
         if not (Path('/sys/class/net')/args.interface).exists():raise ValueError('Network interface not found: '+args.interface)
         env=json.loads((INSTALL/'config'/('env-'+args.role+'.json')).read_bytes())
@@ -146,7 +150,13 @@ def main():
         script=Path('/experiment/release')/args.role/('serve-'+args.role+'.sh')
         cmd=['bash',str(script),args.role,args.host_ip,args.interface,args.hcas]
     print('DS41_RELEASE',VERSION,'COMMAND',shlex.join(cmd),flush=True)
-    if not args.dry_run:os.execvpe(cmd[0],cmd,os.environ)
+    if args.dry_run:return
+    if args.role=='p':
+        import subprocess
+        bootstrap=[sys.executable,str(INSTALL/'bin/activate.py'),
+                   'http://'+os.environ['DS41_ROUTER_IP']+':'+str(args.router_port),str(os.getpid())]
+        subprocess.Popen(bootstrap,stdin=subprocess.DEVNULL,close_fds=True)
+    os.execvpe(cmd[0],cmd,os.environ)
 
 
 if __name__=='__main__':

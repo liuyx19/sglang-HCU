@@ -5,7 +5,7 @@ from functools import wraps
 from pathlib import Path
 
 
-GEOMETRY = {4096:(32,2),3962:(16,2),3828:(64,2)}
+GEOMETRY = {}
 ACTIVE = ContextVar('r14_main_q_rope_mode',default=(False,False))
 
 
