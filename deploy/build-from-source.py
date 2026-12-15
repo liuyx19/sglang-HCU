@@ -152,7 +152,7 @@ def install(root,work,src,build,manifest):
         identical=sum(int(row['identical'])for row in rows),installed_manifest=checksum(root/'opt/ds41/manifest.json'),
         release_manifest=SPEC['runtime_manifest'],python_files=len(expected),library_checks=rows))
     print('Build validated. Set IMAGE='+str(root),flush=True)
-    print('Use a fresh RUNTIME_BASE. Leave X449F_SOURCE unset when using this build.')
+    print('Use build-image.py --pack-built with this work directory to finish packaging.')
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)

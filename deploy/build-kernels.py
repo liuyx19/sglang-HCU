@@ -7,7 +7,7 @@ from collections import Counter
 ROOT=Path(__file__).resolve().parents[1]
 K=ROOT/'kernels'
 SPEC=json.loads((ROOT/'deploy/x449f.json').read_bytes())
-LIB={k:v for k,v in SPEC['native']['files'].items() if k.startswith('runtime/ds41/')}
+LIB={k:v for k,v in SPEC['compiled_library_reference'].items() if k.startswith('runtime/ds41/')}
 torch=Path('/usr/local/lib/python3.10/dist-packages/torch')
 vendor=torch.parent/'megamoe/dcu_megamoe_opt'
 hytlass=Path(os.environ.get('HYTLASS_ROOT','/tmp/hytlass'))
