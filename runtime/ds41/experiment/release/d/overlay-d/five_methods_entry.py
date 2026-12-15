@@ -17,6 +17,8 @@ from tokenizer_candidate import install
 install()
 from xp_chat import install_chat
 install_chat()
+import xf_history
+xf_history.install()
 
 if __name__ == '__main__':
     from sglang.cli.main import main

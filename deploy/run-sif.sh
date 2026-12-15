@@ -32,10 +32,10 @@ elif [[ -d /usr/local/hyhal ]]; then
     binds+=(--bind "$host_hyhal:/opt/hyhal:ro" --bind "$host_hyhal:/usr/local/hyhal:ro")
 fi
 unset APPTAINER_BIND APPTAINER_BINDPATH SINGULARITY_BIND SINGULARITY_BINDPATH
-if [[ -n "${X449E_SOURCE:-}" ]]; then
-    src=$(realpath -e "$X449E_SOURCE")
+if [[ -n "${X449F_SOURCE:-}" ]]; then
+    src=$(realpath -e "$X449F_SOURCE")
     [[ -f "$src/runtime/ds41/manifest.json" && -f "$src/python/sglang/__init__.py" ]] ||
-        { echo "Incomplete X449E checkout" >&2; exit 2; }
+        { echo "Incomplete X449F checkout" >&2; exit 2; }
     [[ -f "$src/python/sglang/srt/rust_extensions/_server.cpython-310-x86_64-linux-gnu.so" ]] ||
         { echo "Run deploy/fetch.py with --source to install the native files" >&2; exit 2; }
     binds+=(--bind "$src/runtime/ds41:/opt/ds41:ro"

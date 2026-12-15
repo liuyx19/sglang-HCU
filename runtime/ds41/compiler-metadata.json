@@ -75,6 +75,117 @@
           "1b5f95277c09424f15306e2a3c6e8b9b5535f07d4d958b8235ff8a55e0276993"
         ]
       ]
+    },
+    {
+      "path": "opt/ds41/experiment/release/p/overlay-p/libcp8_csa.so",
+      "origin_sha256": "7fb1e67471a2df1ee40b46e21e48d4c6a6411cbf397465ce8d7334cc28a6c3e0",
+      "sha256": "e972e703d646ac9a19052e0f274494785fd9ce830b375018e7f7d58f1aa9284b",
+      "sections": [
+        [
+          0,
+          32688,
+          30276,
+          "7c58f18e2113561b9c5fda2d0f6ec1da25e3ccab59607811c0f6143912bc5c2e"
+        ],
+        [
+          0,
+          62964,
+          27,
+          "44fa0819461d1f3af821a503b500c4a449242e603be4a14a3a98bea55b40f62d"
+        ],
+        [
+          0,
+          62992,
+          13,
+          "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+        ],
+        [
+          0,
+          63008,
+          1152,
+          "4c17f5ce91837abf319ac7489a85e1ddcda749d4048b07ead290ba2822000b65"
+        ],
+        [
+          73728,
+          93440,
+          615400,
+          "a8013f86cbec4dcc867aa5dd3aa8aba936d4a6ea71ba856d24e904a254319a48"
+        ]
+      ]
+    },
+    {
+      "path": "opt/ds41/experiment/release/p/overlay-p/libcp8_pack.so",
+      "origin_sha256": "c3ab8802c590935b2f561e8bb97be1bfe70a45f42a73500b6233f9d2d1f4e2ef",
+      "sha256": "9a829008995dc150abd0d99abb8bd9c93da1eb5526e06fd42d0e41d9d3bca5fa",
+      "sections": [
+        [
+          0,
+          32688,
+          30244,
+          "2939ccbb3fc54ff5fa6a9dba46bbffa82e899eb75c070f31a1f1b2f0763fe343"
+        ],
+        [
+          0,
+          62932,
+          27,
+          "44fa0819461d1f3af821a503b500c4a449242e603be4a14a3a98bea55b40f62d"
+        ],
+        [
+          0,
+          62960,
+          13,
+          "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+        ],
+        [
+          0,
+          62976,
+          1152,
+          "4c17f5ce91837abf319ac7489a85e1ddcda749d4048b07ead290ba2822000b65"
+        ],
+        [
+          73728,
+          91392,
+          614888,
+          "6a31515ba87672c67cc459320578aece02c3ee873761069757d97dee5a24c463"
+        ]
+      ]
+    },
+    {
+      "path": "opt/ds41/experiment/release/p/overlay-p/libcp8_replay.so",
+      "origin_sha256": "a66384f256b50c85a04c44e5458adf64d5b9fdfac67bac0f81692dee64e2e005",
+      "sha256": "eccc188844829b8b7df6a2c501caa25dc907234d4658f5797a4230388eba559e",
+      "sections": [
+        [
+          0,
+          32816,
+          30180,
+          "1fcc3ba7a11a41a66b6245b6e1d174b693d9eb2015f903cab5498648e707ba7b"
+        ],
+        [
+          0,
+          62996,
+          27,
+          "2f273cb77b6f9420980a0b05d1ba75dd3a5a3a640eff763d8a42fffe356f8c38"
+        ],
+        [
+          0,
+          63024,
+          13,
+          "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+        ],
+        [
+          0,
+          63040,
+          1168,
+          "c43d87ab0c66dc3413f4f13a189394d06c693d25202afd6f70322c3fa85d6a01"
+        ],
+        [
+          73728,
+          85504,
+          515304,
+          "ef6ade3fc308086c1b419dff975557397251d3defca8b02e37ea6981fe68d5ab"
+        ]
+      ]
     }
   ]
 }

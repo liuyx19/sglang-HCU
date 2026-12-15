@@ -147,6 +147,6 @@ def transform(source):
     left, a, tail = source.partition(start)
     body, b, right = tail.partition(stop)
     assert a and b and 'return mhc.run_attn_post' in body
-    wrapped = ('            with _m90.scope(self, forward_batch, state):\n' +
+    wrapped = ('            with _m90.scope(self, forward_batch, state), _cp8.live(forward_batch):\n' +
                ''.join('    ' + line if line.strip() else line for line in body.splitlines(keepends=True)))
     return left + a + wrapped + b + right

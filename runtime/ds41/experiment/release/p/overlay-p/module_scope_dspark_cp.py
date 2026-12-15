@@ -6,8 +6,7 @@ INJECTOR='sglang.srt.speculative.dspark_components.dspark_kv_inject'
 LIMIT=128*1024**2
 _checked=False
 
-def draft_transform(s):return s
-def injector_transform(s):return s
+from xf_flow import draft as draft_transform, injector as injector_transform
 def replace(s,a,b):
     assert s.count(a)==1, a[:100]
     return s.replace(a,b)
@@ -43,6 +42,8 @@ def bounded_inject(worker,target,parts,cache_loc,positions,state_slot,final_pos,
     assert indices is None and not projected and worker._is_pd_prefill and worker._draft_is_moe
     n=positions.shape[0]
     assert cache_loc.shape[0]==n and n<=cp*target.shape[0] and target.ndim==2
+    from xf_flow import compact
+    if compact(worker,target,parts,cache_loc,positions,state_slot,final_pos):return
     par=get_parallel()
     # The equal interleave code only reads gather_index. No batch object or old
     # allocation needs to survive across the model -> draft worker handoff.

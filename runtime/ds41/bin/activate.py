@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify the exact X449E plan for a new P worker before opening to clients."""
+"""Qualify the exact X449F plan for a new P worker before opening to clients."""
 import argparse,copy,fcntl,hashlib,json,mmap,os,secrets,struct,sys,time,urllib.request
 from pathlib import Path
 root=Path('/experiment')
@@ -51,7 +51,7 @@ def stage(role):
         write(config/'live.json',dict(live,run='init'))
         configure('boot',dg=True,warm=True)
     elif role=='d':
-        policy.write_bytes(bytes([0,2,1,3])+bytes(4092))
+        policy.write_bytes(bytes([0, 2, 1, 3, 3, 1, 0, 0])+bytes(4088))
         write(config/'live.json',live)
 
 def api(url,endpoint,body=None,timeout=12):
@@ -107,7 +107,7 @@ def request(router,urls,label,n):
     if not done or meta.get('prompt_tokens')!=n or meta.get('completion_tokens')!=16:
         raise RuntimeError('Incomplete bootstrap at '+label)
     idle(urls)
-    print('X449E warmup',label,n,flush=True)
+    print('X449F warmup',label,n,flush=True)
 
 def main(router,pid):
     urls=wait_ready(router,pid)
@@ -133,7 +133,7 @@ def main(router,pid):
     publish(target)
     assert sha(ctl/'suite-plan.json')==expected
     with (config/'policy.bin').open('r+b')as f,mmap.mmap(f.fileno(),4096)as m:
-        m[:4]=bytes([0,2,1,3])
+        m[:8]=bytes([0, 2, 1, 3, 3, 1, 63, 0])
         m.flush()
     write(config/'live.json',read(config/'production.json'))
     time.sleep(1.1)
@@ -141,10 +141,10 @@ def main(router,pid):
     for url in urls:
         assert b'Cache flushed.' in api(url,'/flush_cache?timeout=20',b'',timeout=45)
     idle(urls)
-    summary=dict(version='X449E',active=True,plan=expected,expert=len(votes),flash=len(fvotes),
-                 policy=[0,2,1,3],worker_pid=pid)
+    summary=dict(version='X449F',active=True,plan=expected,expert=len(votes),flash=len(fvotes),
+                 policy=[0, 2, 1, 3, 3, 1, 63, 0],decode_policy=[0, 2, 1, 3, 3, 1, 0, 0],worker_pid=pid)
     write(Path('/run/ds41/ready.json'),summary)
-    print('X449E_READY',json.dumps(summary),flush=True)
+    print('X449F_READY',json.dumps(summary),flush=True)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
@@ -153,7 +153,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     try:main(args.router.rstrip('/'),args.pid)
     except BaseException as error:
-        write(Path('/run/ds41/failed.json'),dict(version='X449E',error=str(error)[:400]))
+        write(Path('/run/ds41/failed.json'),dict(version='X449F',error=str(error)[:400]))
         # Fail closed. Do not silently serve a partially activated plan.
         if os.getppid()==args.pid:
             import signal

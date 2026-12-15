@@ -419,6 +419,7 @@ def check_fused_projection(fused, ref):
 
 
 def int8_gemm_transform(source):
+    source=source.replace('    q, xs = quantize(x)\n    if group_major:\n',"    if groups == 8 and rank == 1024 and t >= 1024 and x.shape[2] == 4096 and not group_major and output_dtype == x.dtype == torch.bfloat16:\n        import cp8_fusion\n        if cp8_fusion.enabled(t) and _replay._ff1 and _replay.enabled('FF1'):\n            return cp8_fusion.project(x, w, s, quantize, _replay)\n    q, xs = quantize(x)\n    if group_major:\n")
     source = replace(source, "    ops.scale_out(raw, xs, s, y, groups, group_major)\n",
                      """    fused = _replay.maybe_fused_projection(x, raw, xs, s, y, group_major)
     if fused is not None and _replay.enabled('FF1'):

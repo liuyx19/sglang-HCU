@@ -53,6 +53,9 @@ def gate(function,path,diagnostic):
 
 
 def select(native,scores,lengths,offsets,out,masked):
+    import cp8_attention
+    if cp8_attention.enabled and not masked and cp8_attention.vector_topk(native,scores,lengths,offsets,out):
+        return
     enabled,audit = ACTIVE.get()
     if enabled:
         import torch

@@ -15,7 +15,7 @@
     "python": "3.10",
     "pytorch": "2.11.0 (HCU)"
   },
-  "version": "X449E",
+  "version": "X449F",
   "format": "Standalone Linux userspace / SIF / OCI",
   "sglang": "0.5.18+dtk2604.torch2110.2611121419.g151923.dpsk",
   "mem_fraction_static": {
@@ -43,14 +43,36 @@
     0,
     2,
     1,
-    3
+    3,
+    3,
+    1,
+    63,
+    0
   ],
   "nominal_chunk": 32768,
-  "effective_max_chunk": 24576,
   "workers": [
     "P8",
     "D8"
   ],
   "package_tree_sha256": "1e943acf474ab9078aac2504d74eefc3d610acdceaf4b909510310aa5e446211",
-  "origin_plan_sha256": "352ebd843d0196fd17c9e76541a04bc50c2e9dc130174ed8178f13fc575fdb30"
+  "origin_plan_sha256": "352ebd843d0196fd17c9e76541a04bc50c2e9dc130174ed8178f13fc575fdb30",
+  "decode_policy": [
+    0,
+    2,
+    1,
+    3,
+    3,
+    1,
+    0,
+    0
+  ],
+  "effective_max_chunk": 32768,
+  "protected_chunk": 24576,
+  "schedule": "Use the current idle prefill budget only when cache and in-flight checks allow it",
+  "baseline_tag": "ds41-gfx936-x449e",
+  "attention_libraries": {
+    "libcp8_csa.so": "e972e703d646ac9a19052e0f274494785fd9ce830b375018e7f7d58f1aa9284b",
+    "libcp8_pack.so": "9a829008995dc150abd0d99abb8bd9c93da1eb5526e06fd42d0e41d9d3bca5fa",
+    "libcp8_replay.so": "eccc188844829b8b7df6a2c501caa25dc907234d4658f5797a4230388eba559e"
+  }
 }

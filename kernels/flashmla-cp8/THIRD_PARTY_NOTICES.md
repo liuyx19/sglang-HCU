@@ -1,0 +1,7 @@
+# Third-party notices
+
+- The kernel source and common headers come from [HYGON-AI/FlashMLA-das at 1cea260](https://github.com/HYGON-AI/FlashMLA-das/tree/1cea260008b3f71cd0ec0a1f1cb9265f9e26b317), based on [DeepSeek FlashMLA](https://github.com/deepseek-ai/FlashMLA). The upstream [MIT license](LICENSE) is reproduced at the repository root. See the upstream [source provenance and notices](https://github.com/HYGON-AI/FlashMLA-das/blob/1cea260008b3f71cd0ec0a1f1cb9265f9e26b317/THIRD_PARTY_NOTICES.md) for attribution of the Hygon port.
+- `kernels/hytlass_ext.h` preserves its original Hygon and NVIDIA BSD-3-Clause notices. The accompanying [CUTLASS license](LICENSES/CUTLASS.txt) is reproduced from the upstream port.
+- The external build dependency [HYTLASS](https://github.com/HYGON-AI/hytlass/tree/4fad709bb75d1854daca5c3343886b4e2cc2da74) is pinned to the same revision as the upstream port. Its [license](LICENSES/HYTLASS.txt) is reproduced here.
+- `kernels/softmax.h` and `kernels/gfx93/helpers.h` preserve their existing references to [FlashAttention](https://github.com/Dao-AILab/flash-attention). The [FlashAttention BSD-3-Clause license](LICENSES/FlashAttention.txt) and [authors](LICENSES/FlashAttention-AUTHORS) are included.
+- The included `third_party/kerutils` headers are the subset required by the build from the same FlashMLA-das revision. Its host header and `kernels/params.h` use the HIP runtime types used in the measured build.

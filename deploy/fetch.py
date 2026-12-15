@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch a verified X449E runtime and install checkout-local native extensions."""
+"""Fetch a verified X449F runtime and install checkout-local native extensions."""
 import argparse,base64,hashlib,io,json,os,shutil,subprocess,sys,tarfile,tempfile,time,urllib.request,urllib.error
 from pathlib import Path,PurePosixPath
 ROOT=Path(__file__).resolve().parents[1]
 if os.name=='nt' and not str(ROOT).startswith('\\\\?\\'):
     ROOT=Path('\\\\?\\'+str(ROOT))
-META=ROOT/'deploy/x449e.json'
+META=ROOT/'deploy/x449f.json'
 SPEC=json.loads(META.read_bytes())
 URL='https://github.com/liuyx19/sglang-HCU/releases/download/'+SPEC['tag']+'/'
 BLOCK=4*1024*1024
@@ -33,7 +33,7 @@ def download(item,cache,offline=False):
             start=tmp.stat().st_size if tmp.is_file() else 0
             if start>=item['bytes']:start=0
             print(f'Fetching {name} from byte {start}',flush=True)
-            req=urllib.request.Request(URL+name,headers={'User-Agent':'sglang-hcu-x449e','Accept-Encoding':'identity'})
+            req=urllib.request.Request(URL+name,headers={'User-Agent':'sglang-hcu-x449f','Accept-Encoding':'identity'})
             if start:req.add_header('Range',f'bytes={start}-')
             with urllib.request.urlopen(req,timeout=120) as data:
                 partial=data.status==206
@@ -83,7 +83,7 @@ def image(cache,local,offline):
     target=Path(local).expanduser().resolve() if local else cache/info['file']
     if same(target,info):return target
     require(not local and not target.exists(),f'Provided SIF missing or failed SHA-256: {target}')
-    require(info.get('parts'),'Use --sif /path/to/sglang_0.5.18_X449E_pd.sif for offline deployment')
+    require(info.get('parts'),'Use --sif /path/to/sglang_0.5.18_X449F_pd.sif for offline deployment')
     chunks=[download(v,cache,offline)for v in info['parts']]
     tmp=target.with_suffix('.sif.tmp')
     require(not tmp.is_symlink(),tmp)
@@ -95,8 +95,8 @@ def image(cache,local,offline):
     return target
 def filesystem(sif,cache):
     if not shutil.which('unsquashfs'):raise RuntimeError('Install squashfs-tools with unsquashfs first')
-    path=cache/'rootfs-X449E'
-    marker=cache/'rootfs-X449E.sha256'
+    path=cache/'rootfs-X449F'
+    marker=cache/'rootfs-X449F.sha256'
     ident=SPEC['image']['sha256']
     if path.exists():
         require(marker.exists()and marker.read_text().strip()==ident and
@@ -122,7 +122,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache',type=Path,default=ROOT/'artifacts')
     parser.add_argument('--offline',action='store_true',help='Only use already downloaded files')
-    parser.add_argument('--sif',help='Use a locally supplied X449E SIF; check against the release manifest')
+    parser.add_argument('--sif',help='Use a locally supplied X449F SIF; check against the release manifest')
     choice=parser.add_mutually_exclusive_group()
     choice.add_argument('--source',action='store_true',help='Unpack userspace and run local Python sources with official binaries')
     choice.add_argument('--native-only',action='store_true',help='Install just the checkout extensions and verify the code')
@@ -133,7 +133,7 @@ def main():
     path=image(cache,a.sif,a.offline)
     if a.source:
         path=filesystem(path,cache)
-        print('X449E_SOURCE='+str(ROOT))
+        print('X449F_SOURCE='+str(ROOT))
     print('IMAGE='+str(path))
 if __name__=='__main__':
     try:main()

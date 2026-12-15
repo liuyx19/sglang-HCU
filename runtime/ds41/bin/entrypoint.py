@@ -12,7 +12,7 @@ import sys
 
 INSTALL=Path('/opt/ds41')
 RUNTIME=Path('/run/ds41')
-VERSION='X449E'
+VERSION='X449F'
 
 
 def payload_digest():

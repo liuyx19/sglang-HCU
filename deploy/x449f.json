@@ -1,0 +1,707 @@
+{
+  "version": "X449F",
+  "tag": "sglang-gfx936-publish-v1.0",
+  "runtime_manifest": "f1132bdc30eadffda9c13db01463b207003b13bd8a70296d13b9edc48d04bc70",
+  "python_files": 5316,
+  "python_tree": "1e943acf474ab9078aac2504d74eefc3d610acdceaf4b909510310aa5e446211",
+  "production_plan": "352ebd843d0196fd17c9e76541a04bc50c2e9dc130174ed8178f13fc575fdb30",
+  "distributed_plan": "a87e3733e87b18e53a3bb72154f0552679930a573de27cab1e9395f692d2c3fa",
+  "native": {
+    "file": "X449F-gfx936-native.tar.gz",
+    "bytes": 15168620,
+    "sha256": "0aed3212b272e2ab75b176acbb153d059872f0ef6ecdf562e0e3bd26961656ea",
+    "files": {
+      "python/sglang/srt/mem_cache/rust_tree_core/mem_cache.cpython-310-x86_64-linux-gnu.so": "d98d7c3bffa01fcea1fc839f273b404bf7b04b1bcbe02c1e6dd3b5d0138ddfb7",
+      "python/sglang/srt/rust_extensions/_grpc.cpython-310-x86_64-linux-gnu.so": "7a86fcc6df1474ebc4ce235c826c015cd447ae9d186f4908441169b827b50cec",
+      "python/sglang/srt/rust_extensions/_multimodal.cpython-310-x86_64-linux-gnu.so": "e9fff2f59197d609a4423b783c4adabc6d26f544eba4bf32b438815fbc0504fe",
+      "python/sglang/srt/rust_extensions/_server.cpython-310-x86_64-linux-gnu.so": "9421d9491db27e8f4e66b58cef0f940ddf21ef4bc503366cfc9d7f8111e4e5cb",
+      "runtime/ds41/experiment/deepgemm-three-20261204/build-a7bfcf1ba11fadf2/mhc-0-0.so": "1ffd390b6f114d3233833dd6776e1b85c136f5c5914bece64eecfdb3a6eee1d5",
+      "runtime/ds41/experiment/deepgemm-three-20261204/build-a7bfcf1ba11fadf2/mhc-0-4.so": "2bb847838feacc39b42a0c0774b0b4511880debf4733f4f974e80cc75ef62da4",
+      "runtime/ds41/experiment/deepgemm-three-20261204/build-a7bfcf1ba11fadf2/mhc-8-0.so": "fe0b3c5ee3049d5f6fd762b6b511975695498121c940ff9d2c6b3a73362895ae",
+      "runtime/ds41/experiment/deepgemm-three-20261204/build-a7bfcf1ba11fadf2/mhc-8-4.so": "caadc81350d16b909830fea46ca40e105a0babc85f7f7f0c572bf8265bb209b0",
+      "runtime/ds41/experiment/deepgemm-three-20261204/build-a7bfcf1ba11fadf2/mhc-8-5.so": "491a6851bd2910f03d23325c9d844050eae19c14d555acefecb06da5e1a340aa",
+      "runtime/ds41/experiment/deepgemm-three-20261204/build-a7bfcf1ba11fadf2/score.so": "96ba60b87aeb467d0ff7be73b9c525f4e5a93eb2a298fb4f5953c7e2dcd161e3",
+      "runtime/ds41/experiment/deepgemm-three-20261204/mhc-consumer-ee5e57e521d116d0/mhc-0-0.so": "3fbe37704a175b0e117cf1a677281959c8bd1d98f966e6d97ceca5369b3d5aac",
+      "runtime/ds41/experiment/deepgemm-three-20261204/mhc-consumer-ee5e57e521d116d0/mhc-0-1.so": "ae1a096f78f48821d00979913478cfacf423c039ebe401ade397a91fc3424dd9",
+      "runtime/ds41/experiment/flashmla-flow-20261203/suite-732acb52ab/rescale-fragments/candidate.so": "de0371ee961c860492edc993faeda1d51f5f95c163bf5934e23eaeb7b8e65248",
+      "runtime/ds41/experiment/fused-moe-dcu-20261209/general-prefill-v1/flashmla-general-20261211/.dcu/s4b-megamoe-gemm-v1/astra-x449b-ctareuse/mega.so": "d8832769c0579d1675cdcb55062bd576be70bb8fea088a681d66a7032b0b7f23",
+      "runtime/ds41/experiment/fused-moe-dcu-20261209/general-prefill-v1/general-four-s4b-flashmla-e0f050e3-20261211/flashmla/candidate.so": "03abaee2edb77cc3dd537890ed6c000e9516216874c918d304e72717854ec4bf",
+      "runtime/ds41/experiment/gm05-megagate-20261208/allocator-guard-cb423c2db10a4475/build/_d41_native_allocator_guard_321852a9feed1623.so": "1e9da67e21e69409060bb3432e0679be5e61353c1d3cc6f930de64810a359451",
+      "runtime/ds41/experiment/gm05-megagate-20261208/build-a2d5e6076630ed32/mega_gate.so": "66a6c009f8c051ee05d94071f32cac67e3a4b80ef1ab85b9d77dc62c1e0be05b",
+      "runtime/ds41/experiment/moe-p1-p4-20261201/build/p2_routes-a7001e915386eb13.so": "a7001e915386eb13d23f3fc095ed9d85cb811efe92d18164a4178a20aaa17677",
+      "runtime/ds41/experiment/moe-p1-p4-20261201/build/p3_down-299ed77165da2920.so": "299ed77165da2920ac796ed5422a3d4956d2aea1ff3015c07925f82f396cda81",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/direct_gate.so": "bf0248e613fd6171c0d53e1b09141be9e94c1425cb5179c1b4fb5cac9b304afb",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/down.so": "ddc5d5a51c82dffb371b078e0bbdaa8e7a4bf40a75e0fb70bfdb7cf502939ab8",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/gate.so": "1a4df34811bec5d0e38a8f1a991ab50a9b47169e065f2f8a6b55243c34109119",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/peer_probe.so": "f089b8bb52c88f3578f486e631aa7b3e8d7a9495722c3e744b6832fa3fadbada",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/r1_down.so": "59718445dfef5f6b5f8c34ea5547085bc975d7d16d5c23e90b03bb875eb55761",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/r2_down.so": "4670b37342880c87d7ff1f7ceaf201800da977755736f61c70e6cc8861b59f84",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/seven_comm.so": "fd41ed5fff319ae1cfd713f4c141577677022b62a7aa36b18b16ffdc236b6447",
+      "runtime/ds41/experiment/moe-seven-20261130/kernels/seven_return.so": "cc050edd26fc2db3b5ff8cff51ecc90258135d6ccfce58aad3b2437a1fd62c92",
+      "runtime/ds41/experiment/release/p/overlay-p/down_return.so": "53b7f2781ce9a45dbbcd12e73798ce3acbdb01a1c7ca6f327b52ce9abbd82ea9",
+      "runtime/ds41/experiment/release/p/overlay-p/libcp8_csa.so": "e972e703d646ac9a19052e0f274494785fd9ce830b375018e7f7d58f1aa9284b",
+      "runtime/ds41/experiment/release/p/overlay-p/libcp8_pack.so": "9a829008995dc150abd0d99abb8bd9c93da1eb5526e06fd42d0e41d9d3bca5fa",
+      "runtime/ds41/experiment/release/p/overlay-p/libcp8_replay.so": "eccc188844829b8b7df6a2c501caa25dc907234d4658f5797a4230388eba559e",
+      "runtime/ds41/experiment/release/p/overlay-p/m13_native_topk_1024.so": "fa4866b6f39195189a086cfd9996c0f0664d18a4ab21bb4141e2f5a027445597",
+      "runtime/ds41/experiment/release/p/overlay-p/m13_native_topk_512.so": "410c81059e8395bff53b99e0f2777ecedcca8ba86137aa879b18eb96517d2a54",
+      "runtime/ds41/experiment/release/p/overlay-p/m19_topk_1024_4096.so": "f6e3ef9df90e9a269465da2b17620ee77776ad5f2b9599fd121ba51851e4d862",
+      "runtime/ds41/experiment/release/p/overlay-p/m19_topk_1024_8192.so": "94d901ee5003527eaea635f064761adc3137eef98e68793e0ce575c7f7c847d4",
+      "runtime/ds41/experiment/release/p/overlay-p/m4_native_score.so": "0cb2c026d380efc6a1e79ebe3903fbf84d2ee676ed26d8aa43779eadc659cf7f",
+      "runtime/ds41/experiment/release/p/overlay-p/m67_l20_score.so": "0cb2c026d380efc6a1e79ebe3903fbf84d2ee676ed26d8aa43779eadc659cf7f",
+      "runtime/ds41/experiment/release/p/overlay-p/m67_l20_topk.so": "f6e3ef9df90e9a269465da2b17620ee77776ad5f2b9599fd121ba51851e4d862",
+      "runtime/ds41/experiment/release/p/overlay-p/m67_rope_store.so": "d357dcd031c65cd3762f91baf68daf433dd4585f0532da03a9ecb1ef10619fb0",
+      "runtime/ds41/experiment/release/p/overlay-p/m77-rope-quant-bucket/quantize.so": "d539eb04a91b820597deb24014d6039d04376c4c0d358e9d037f4ed45444b84a",
+      "runtime/ds41/experiment/release/p/overlay-p/m80_extra.so": "800ffc0506546cce786419286fc520e9922740587bd245964920ff541f2b81c8",
+      "runtime/ds41/experiment/release/p/overlay-p/m87-mhc-packed-weights/packed-weights.so": "a8f5c846ee2619efff09a9c4cb5bfa642801beb3b19a1c4bf13894f5cbe11cb1",
+      "runtime/ds41/experiment/release/p/overlay-p/wave_swiglu.so": "2c3996d3e8cad2a6a2f34dfe60de4bcf1c27e890a5e1136ee3b4db8fab84230f",
+      "runtime/ds41/experiment/symhandoff-20261209/build-b3635fe7f8371343/gate.so": "31da79488241353957c8654c540eb7b9856ae389a11e28c9f11b349081b882d6",
+      "runtime/ds41/experiment/symhandoff-20261209/build-b3635fe7f8371343/mhc.so": "195ed86e9cedccabb3c294ab19d7d5516ccfd837b3f07fe5f288fbcc8a55af0b"
+    }
+  },
+  "source_archive": "sglang==0.5.18+dtk2604.torch2110.2611121419.g151923.dpsk",
+  "python_extensions": {
+    "file": "X449F-python310-hcu.tar.gz",
+    "bytes": 12629135,
+    "sha256": "a71b39aad597c18997e6615dcf96cf7684a997f1bc5db057e6790b9e9609e255",
+    "files": {
+      "python/sglang/srt/mem_cache/rust_tree_core/mem_cache.cpython-310-x86_64-linux-gnu.so": "d98d7c3bffa01fcea1fc839f273b404bf7b04b1bcbe02c1e6dd3b5d0138ddfb7",
+      "python/sglang/srt/rust_extensions/_grpc.cpython-310-x86_64-linux-gnu.so": "7a86fcc6df1474ebc4ce235c826c015cd447ae9d186f4908441169b827b50cec",
+      "python/sglang/srt/rust_extensions/_multimodal.cpython-310-x86_64-linux-gnu.so": "e9fff2f59197d609a4423b783c4adabc6d26f544eba4bf32b438815fbc0504fe",
+      "python/sglang/srt/rust_extensions/_server.cpython-310-x86_64-linux-gnu.so": "9421d9491db27e8f4e66b58cef0f940ddf21ef4bc503366cfc9d7f8111e4e5cb"
+    }
+  },
+  "headers": {
+    "file": "X449F-hytlass-headers.tar.gz",
+    "bytes": 667956,
+    "sha256": "b6e72611ec97de12ef6390ca0c9b68cb8960ff10baaeebcecdd17b64d3d408fa",
+    "files": 393,
+    "license": "BSD-3-Clause",
+    "root": "hytlass"
+  },
+  "userspace": {
+    "name": "userspace",
+    "bytes": 35445174784,
+    "sha256": "dfaf7c8cbc29ce970c00aca077555d7ff844a4f1523da1f812b1204060461025",
+    "zstd_bytes": 6863903694,
+    "parts": [
+      {
+        "file": "X449F-userspace.tar.zst.part001",
+        "bytes": 134217728,
+        "sha256": "f67543c3d42a1ef6b0d8ab3709f8f7b559404bfebe0b7c0c9d231218033db450"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part002",
+        "bytes": 134217728,
+        "sha256": "ea1b9e8232e16b8db467c1225a00d4d7fbfbc63e3c631ff5db9537f0adfc5921"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part003",
+        "bytes": 134217728,
+        "sha256": "e7b85c4f46ba7113e568a2fa35ad3cf5f37c4ad36ed4a224bda89c26bee541ef"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part004",
+        "bytes": 134217728,
+        "sha256": "03e44017ef3dde7c7fed9d87a1d93df82b370a283471022876fd6263fac00799"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part005",
+        "bytes": 134217728,
+        "sha256": "585a5554183857fa305ab38b9989049c7f2cc20e8435023d4817ed11c85fdb4c"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part006",
+        "bytes": 134217728,
+        "sha256": "a0e1a69d6e1ac5cb2b4018f93a4d6d487d10f68c7dafe1b6b2bd682ce071abd8"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part007",
+        "bytes": 134217728,
+        "sha256": "2f2bf3793c16edc7decf699dc2d0db26235f9d3a8e91764d162894beea97e1d1"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part008",
+        "bytes": 134217728,
+        "sha256": "763d3e966f66b65e5034eec7213f1c6796ab08510728283982e184f7d16de4e4"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part009",
+        "bytes": 134217728,
+        "sha256": "1818e7ac9fa6e10f519d8ff32562f813cbea983660a1a7e9c5f1c42810e925df"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part010",
+        "bytes": 134217728,
+        "sha256": "dce0b91815e29122ac49239b315ef231639912ee4e1d14e1862fbf9caa76aa79"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part011",
+        "bytes": 134217728,
+        "sha256": "3bf8c8c4234d6bc56329f288653a6c359dadd609a82a567086034e90487c60ed"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part012",
+        "bytes": 134217728,
+        "sha256": "5711a8d63f0be2f7c69dcba346e0421851b7f0683a7f6bd560446119a1396548"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part013",
+        "bytes": 134217728,
+        "sha256": "f208f9e19fca9d5d359aa676ac463234bdc636a34ed5dfde3e8e2c3dd5d541a4"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part014",
+        "bytes": 134217728,
+        "sha256": "1ee4854b767df33f7f88e9608412678dca38de49d3b49bb11ac8c31757a8bac1"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part015",
+        "bytes": 134217728,
+        "sha256": "0d874573d11d08bb5d4a189e560aae55f6945e200140af87a4072fca6f12f2b2"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part016",
+        "bytes": 134217728,
+        "sha256": "2a142c8e4d16ad5a819c665e2ba522a5b032b48a1da7df0f132ab8379bd3cd35"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part017",
+        "bytes": 134217728,
+        "sha256": "acb7ae5df5014966ec30d825e0b1359fdfb5fbb2df67db41f3630d30065e73b0"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part018",
+        "bytes": 134217728,
+        "sha256": "79917e228c40145e05fc0152926421431804dc6b603f465c9f82ddfd426d885a"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part019",
+        "bytes": 134217728,
+        "sha256": "696771a9eda3ef7033c3af651971df5da4f1a80b89ad8fb66cb00ad30c574b4a"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part020",
+        "bytes": 134217728,
+        "sha256": "39b10b45d4f9cd161777b984e566244df6c2767d4b916937db54e00a8dc209ea"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part021",
+        "bytes": 134217728,
+        "sha256": "507e7f023f933b147b71781e0675eb10120ee979b1bbff30f7500a91209b7fdf"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part022",
+        "bytes": 134217728,
+        "sha256": "961c7fc7c98ba7de21e1afd984dd067385e7d7914ee3526cc5c23412cb6fa638"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part023",
+        "bytes": 134217728,
+        "sha256": "4d74d71d5a7726fe7e792e47f68ac86f752b425a05bdb58a7831aa0d293f6391"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part024",
+        "bytes": 134217728,
+        "sha256": "5e7cc54b85355b81fec94c1fac312238346d6767e0d004cb226eddef728da075"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part025",
+        "bytes": 134217728,
+        "sha256": "68cc9e702c0c53e9c876c7f4511a1a2d63786d07f2625a21df5a652b68c609df"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part026",
+        "bytes": 134217728,
+        "sha256": "3133de7dcf20e075610bb99622b83b40b670570da43d69c9cc1eed94740b2611"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part027",
+        "bytes": 134217728,
+        "sha256": "c7bc8973c67269cce5c0538e404934c880cc46698a06f3c7df85bd0a132e8bc9"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part028",
+        "bytes": 134217728,
+        "sha256": "1acc8abd53be6678a17541be884a277702c808ddf9b5719c0a8507c041403f56"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part029",
+        "bytes": 134217728,
+        "sha256": "31cbb1111d6ce19e207804cd38db2942911664c269bbd8e919576f2fb0eb2003"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part030",
+        "bytes": 134217728,
+        "sha256": "e2cddb5634fd5938789d2a39e7e69653ff760f609528845fbe17be9b49448cef"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part031",
+        "bytes": 134217728,
+        "sha256": "eb27ff1c5f31d9667467b23d98c8b7f9fb1689a750641f8fd3446e4ba220908e"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part032",
+        "bytes": 134217728,
+        "sha256": "7af9e172f941e62e8281befcc0acd1f73cc2e6c34429b9bffba8ca3beacc46fe"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part033",
+        "bytes": 134217728,
+        "sha256": "dd3d9c2895afb36726495dc207d8648618d8f542e9b4b3d077cfbc51da1b9bfb"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part034",
+        "bytes": 134217728,
+        "sha256": "df6d6d396a30ca47f0891ca8d040c56f30d8676c31b4e56f7877e740a2c3235c"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part035",
+        "bytes": 134217728,
+        "sha256": "65502d069ee3af647224551cece852965c95e978af37f9d18eec94bfd0f42036"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part036",
+        "bytes": 134217728,
+        "sha256": "0dd76483df7f62718653a4e9773331c41160c0db40118adf9837c5e78bb6f605"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part037",
+        "bytes": 134217728,
+        "sha256": "186e20bc38a9fc56dc1d9fe6079054b4f7845f1c8ab4a7465961ece84654a41d"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part038",
+        "bytes": 134217728,
+        "sha256": "9f4a8f9a74feb44ef02d9d0b06b6270ba665c6a149c28976e499e5bec6716aac"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part039",
+        "bytes": 134217728,
+        "sha256": "fc97592b9f04398065d89d73eb272deccdd92f00b375378c7e228a21fec6d794"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part040",
+        "bytes": 134217728,
+        "sha256": "06b2a5623b0eace4271ed9478630c745c95717a29057c0364e358a9aa4fdd50f"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part041",
+        "bytes": 134217728,
+        "sha256": "77c312a5764955000a1cf65c8f2e6f608776af9615906946683239b0b3afe3bc"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part042",
+        "bytes": 134217728,
+        "sha256": "73e450447591c3029b9eabe3d1adcefa353b1362d6a1dda4d99a7b7cf4deeb84"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part043",
+        "bytes": 134217728,
+        "sha256": "a622fef7024ef140e6685f06cd7ced84badd773cb6ce233db91e2930a5968fd8"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part044",
+        "bytes": 134217728,
+        "sha256": "a257c8d3d581f4cd71ba251eb8b7ae460a959a1a1fd904d0deba706aa024a4e3"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part045",
+        "bytes": 134217728,
+        "sha256": "a2e2c96c9872118c6e0c61ed686350ce46a9b85afc01e61cf465d80d4cdce679"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part046",
+        "bytes": 134217728,
+        "sha256": "37756ca0f3f9d75da2174af1bc8b97ec009a2ab7a10c7b94a9aceec7d4130edf"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part047",
+        "bytes": 134217728,
+        "sha256": "7c3d718839bc26adcd9527d6c548833d29d1e093c4037848d49363cbc499512c"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part048",
+        "bytes": 134217728,
+        "sha256": "3824eb5050f63720d98256793df0b94bb259f9e24c5f309047e905a68a4c7487"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part049",
+        "bytes": 134217728,
+        "sha256": "af5c442592b326a08aeddedfe2ea659914aefdc521f29e388cb6c665ce738237"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part050",
+        "bytes": 134217728,
+        "sha256": "0824965d8f31d186de7c2323e1ea78430ae884b909ec560b2acb161235a0737b"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part051",
+        "bytes": 134217728,
+        "sha256": "a48261b283b62d18d7b5e50900ed1c920123f7ba6e20084b4acede750fe6d709"
+      },
+      {
+        "file": "X449F-userspace.tar.zst.part052",
+        "bytes": 18799566,
+        "sha256": "df7320f29eba3eadf2a8ec964bb165bc52cbf41fc610c3beda80b91ba4fc1506"
+      }
+    ]
+  },
+  "image": {
+    "file": "sglang_0.5.18_X449F_pd.sif",
+    "bytes": 9317453824,
+    "sha256": "d2a43115bc0668ab4a03d5c0cc97175e331cd85b92803902645c9acaf87cccce",
+    "offset": 36864,
+    "parts": [
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part001",
+        "bytes": 134217728,
+        "sha256": "c3e96f6a90447509629c59cde63a4e2451d02c921cb05799f9b07e8a14e1d3f2"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part002",
+        "bytes": 134217728,
+        "sha256": "18a35276d10300ddf187d3edd63e436e7a43b9ba5533c1d676095260579029d6"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part003",
+        "bytes": 134217728,
+        "sha256": "2acad393eaf8fd89728109e8308ae42de570da1c61eb6a0367713b50fc51d611"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part004",
+        "bytes": 134217728,
+        "sha256": "6cf682eba90acef82cf93a79187d4d10fc4a5c039845a742168ff021bd094a2e"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part005",
+        "bytes": 134217728,
+        "sha256": "81d37f4c24c934dfdf21a308fe72ebcaf23e6aca18eb017994931dde4d45a458"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part006",
+        "bytes": 134217728,
+        "sha256": "b59f0e171502a47644eef7a755476ad451728aeda56877c66508664623704d83"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part007",
+        "bytes": 134217728,
+        "sha256": "62553c5cf76c6b1121b0fd0da1df93542248204d0a2dfc8f29c37c74d3ed5fa8"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part008",
+        "bytes": 134217728,
+        "sha256": "7b321161c67ba613196d963d75a3220480d89122adfeb477c5d068554c653d1d"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part009",
+        "bytes": 134217728,
+        "sha256": "30aa9e9b89dcd0dff03d272dc692bec53d33017dc378427a498b359b2aaa0dbd"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part010",
+        "bytes": 134217728,
+        "sha256": "e7099ed632882b4134154f1f9644d4f49d5150f8421625dd9ba0e5515675a804"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part011",
+        "bytes": 134217728,
+        "sha256": "fb2031a7885cb443189ef41fcaefc238b6dcfbf48369e56d49f65257f6feafb7"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part012",
+        "bytes": 134217728,
+        "sha256": "76a481fea904520e3dd26689f4959750ef084c923c0b0b8684e5066227ccb8a0"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part013",
+        "bytes": 134217728,
+        "sha256": "91a3a7c17ddb31ed2823fcd1c1eb7164e268b693986057130975e605faa81f1a"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part014",
+        "bytes": 134217728,
+        "sha256": "3e5c59e4e2af47ce05207a60b5f5b81b2f3581fc37ddb8bb002fa49687252b1a"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part015",
+        "bytes": 134217728,
+        "sha256": "2cf65f331cf7f307dc203175b9be10647ce6e1ee6259b7176390795e563100ab"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part016",
+        "bytes": 134217728,
+        "sha256": "9775f2f8dd541bef66857eaab193d1b1b0fac284047830c936ffe28f4e0f951f"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part017",
+        "bytes": 134217728,
+        "sha256": "4eaea734a0a650bdaec54df4766e0dba856933543572e99dc8b4e5837c068b2d"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part018",
+        "bytes": 134217728,
+        "sha256": "7d791e9763e565408992174053fa534d999053d21ecb19e6f241610e45c58b35"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part019",
+        "bytes": 134217728,
+        "sha256": "e239aa42f2c8616dfb1da9fae9c2c555d5684a7f6aa8789df4267722edf3d9fe"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part020",
+        "bytes": 134217728,
+        "sha256": "dc7f3a9539834a03039ee417449246114a936b43b9d08b13a2241edebff1ffc5"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part021",
+        "bytes": 134217728,
+        "sha256": "52ca7ced22af768c9863955e8bbd5a3cbd59240ed8aa35c2400bc566f9e254ea"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part022",
+        "bytes": 134217728,
+        "sha256": "27b8806c066193e47ec5188c19baf07b30f42c796e5a30b8ec74fd39d87ffe06"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part023",
+        "bytes": 134217728,
+        "sha256": "2c93a5140d671aac0c0d88effe65ffce08f29d57fc278fd564fea39cf7ded239"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part024",
+        "bytes": 134217728,
+        "sha256": "3dc780c53c1d5fa3c4be01c20dc8e7dc170c6c9c32d1b63b6d915a87f7e0e802"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part025",
+        "bytes": 134217728,
+        "sha256": "8dea4a21579710fd9813831d59ac440e7b04b44ca69104da1a6f1b4e9cc8dd26"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part026",
+        "bytes": 134217728,
+        "sha256": "2ca94587890772d853f94137b19c709ae29835cffd52e2a76ad7d175db1b433d"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part027",
+        "bytes": 134217728,
+        "sha256": "4f9e1b768312b2f46643dc65b06b6753365fd3ed0e646f311e9fd83da769d367"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part028",
+        "bytes": 134217728,
+        "sha256": "f95691a7887c90f92c108ef5460cfbab60f8b509fea620c9fb44d4f5420b620d"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part029",
+        "bytes": 134217728,
+        "sha256": "6e53854d2ec82358da6b2d04f6d4a87dbee1cca4eff1257a4741bde235b439bb"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part030",
+        "bytes": 134217728,
+        "sha256": "49410b9654dd689174e4fb57f3a868c8eefba0f927e1ee0d26575078f6c203c2"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part031",
+        "bytes": 134217728,
+        "sha256": "9fbc9ff45c9bf3ca6a903952d68f4f1734081f90c0b4a119110c08fa0430a40b"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part032",
+        "bytes": 134217728,
+        "sha256": "4e78b3662f29c97b003bbd9d314e5d6807e7d7a4bd53917ae036ef330b4d375c"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part033",
+        "bytes": 134217728,
+        "sha256": "adcdd6e65e5d22564b416f91cebad069febfbbf1c3ebb32894a4cd5c0ad8dbf7"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part034",
+        "bytes": 134217728,
+        "sha256": "72b781f76658cc31b1bdfe77a03eecce3d41cf771819d185ebc21127d8159460"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part035",
+        "bytes": 134217728,
+        "sha256": "5b7c8a8bfd15f33fcc770fef8a2729fa6f45fb8359c38cbe8aafde824889c214"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part036",
+        "bytes": 134217728,
+        "sha256": "b79b5b818d82498972a8df2737a132aed19bfe97d07d6479c777a91062273878"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part037",
+        "bytes": 134217728,
+        "sha256": "5b8bbc41610bcc371a4f80b23a48d3ec793f458b725defddda57bc1458ab484b"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part038",
+        "bytes": 134217728,
+        "sha256": "9ad4a6fc04065f2141bf48eb2569a46be7bc7068eaa153781aa02129fc6c9111"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part039",
+        "bytes": 134217728,
+        "sha256": "6af2df28bb99ceb2d9e3f9af5f3ffcdb1e34961bd66c703f64d45c0c3ffa2ea0"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part040",
+        "bytes": 134217728,
+        "sha256": "5f8dc28eac8f9ff4f0ba6b31b8bf7c5eddb13e40544cece334f5f4e7c7d08ae9"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part041",
+        "bytes": 134217728,
+        "sha256": "2b0df2b173fa864a4344b0e5cbafe9b2ca35bddd3d67a6067a8b7a34c365a651"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part042",
+        "bytes": 134217728,
+        "sha256": "3093e61c46fcb90889676b55f45de0365b6dc9a708137bf38a8897947d83974c"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part043",
+        "bytes": 134217728,
+        "sha256": "e0ad1314ac40a86caff7f3ef2a5f9e5fb8754a64dbe8c3d4851bf9a36a459bec"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part044",
+        "bytes": 134217728,
+        "sha256": "b6dd6ea7ffb3c0242e592c648f8700410a6a0c840fa714d3d9c94e2d40442907"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part045",
+        "bytes": 134217728,
+        "sha256": "e6c879540267d63a651d24aefcf4a0afd0992e0aeab5fe7a3ab7088f22c5f625"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part046",
+        "bytes": 134217728,
+        "sha256": "04165cb2de0a077b5f41edac2da45d8e69d09b157d8d0bb9e299f01bf4b6ae68"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part047",
+        "bytes": 134217728,
+        "sha256": "626bb88827b7f4c0bbd341de2f52bbf18c5faed544709810ea835498c4c37642"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part048",
+        "bytes": 134217728,
+        "sha256": "a12e689d1fff16fb1cfb617a56570ce10326e1fea1bc971fed632add195bdf54"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part049",
+        "bytes": 134217728,
+        "sha256": "8839305fca3cfeb5bb17e39981acfb9359483161806abafb235c2571c80ee7e8"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part050",
+        "bytes": 134217728,
+        "sha256": "efe7886c7f51ce5c63c1d8178cfe72df945aed9adfc2d9b4c941b6b831b342b7"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part051",
+        "bytes": 134217728,
+        "sha256": "1fdd3cedfa56a09690a21914aa52147718487f1c9d7acd524a126ad6096f86d9"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part052",
+        "bytes": 134217728,
+        "sha256": "08a95d127744201707d2a48983fb15195a5fd6dde11c4a376e39f5c261d37a88"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part053",
+        "bytes": 134217728,
+        "sha256": "b4e18fb5f60464367ee3d3a9c5b9618bc2e6d29f4f92a0757e333126be87789c"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part054",
+        "bytes": 134217728,
+        "sha256": "f3f15b56c2af84301d25b1e2dca488b37c10bc1d625618deec61a6c556932695"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part055",
+        "bytes": 134217728,
+        "sha256": "a0056f77802d3ec0af8a03d729fb069e8810893a8ddf2511010734d27e670922"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part056",
+        "bytes": 134217728,
+        "sha256": "a81ca6edb16562d8810179d3b4259a92b9f8a44b66e195f3954441ceed180cba"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part057",
+        "bytes": 134217728,
+        "sha256": "f99caa21b54f058a5739ddead151e5066cad97f14de18155fdf2c4876763443f"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part058",
+        "bytes": 134217728,
+        "sha256": "60126ae5d1af23b8f118c9ca604165d349558881ddb9d1e623fd4137f642c437"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part059",
+        "bytes": 134217728,
+        "sha256": "662d51020ec78fe5a5c6a2b0b3b27cb1be9c9e1dd1931028c48437b4a3d2cb06"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part060",
+        "bytes": 134217728,
+        "sha256": "fcc175b1219554d8807e6f438b8b84b086fcbbc86dec7d84b0af87a04e6f426d"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part061",
+        "bytes": 134217728,
+        "sha256": "f4ac265b15da8ca62009db7a9b5e624f3d163c9d569c207194709d3078189a0e"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part062",
+        "bytes": 134217728,
+        "sha256": "1954e9f682bbab053e39a95a072ab2024bf0c72b8dcda5b22f30e35ef7ad7e09"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part063",
+        "bytes": 134217728,
+        "sha256": "c8d944643b105ac6707838a5cc23cdee13bcf0c911455b6a09fbb921f58b1483"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part064",
+        "bytes": 134217728,
+        "sha256": "90e2bec6b43eb3ca8d7430b70b37637630ca707386d2f96a54b8623fdd2bc5b0"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part065",
+        "bytes": 134217728,
+        "sha256": "6744757b01beda86afe7861011b565651c70550831c630c4fd1977e092e8ce9e"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part066",
+        "bytes": 134217728,
+        "sha256": "b5ce57153cb5fcf8d86c0536932e0abc8db29b720ebe381161193decd2b655b7"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part067",
+        "bytes": 134217728,
+        "sha256": "738bca726e2ed8db552e9a1a376b4e63276340f548e4bc63614e9d1f981bf3ae"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part068",
+        "bytes": 134217728,
+        "sha256": "a345758a1c214579d8c2af5b562b213f9fea28b174a777be81e8f551f05ff7a6"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part069",
+        "bytes": 134217728,
+        "sha256": "6b06624c7c9a900a096a4d1660b639aa7eefef6481965b1367bf21dfd8747228"
+      },
+      {
+        "file": "sglang_0.5.18_X449F_pd.sif.part070",
+        "bytes": 56430592,
+        "sha256": "1eff17bd79ff5cd9ad76a9cb5857484edb3be1fb33d1cb70ac54c9738d845c50"
+      }
+    ]
+  }
+}

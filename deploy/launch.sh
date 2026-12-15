@@ -11,8 +11,8 @@ config=${2:-"$here/deploy.env"}
 set -a
 source "$config"
 set +a
-image=${IMAGE:-"$here/sglang_0.5.18_X449E_pd.sif"}
-: "${image:?Set IMAGE to the X449E runtime}" "${RUNTIME_BASE:?}" "${P_IP:?}" "${D_IP:?}"
+image=${IMAGE:-"$here/sglang_0.5.18_X449F_pd.sif"}
+: "${image:?Set IMAGE to the X449F runtime}" "${RUNTIME_BASE:?}" "${P_IP:?}" "${D_IP:?}"
 router_ip=${ROUTER_IP:-$P_IP}
 router_port=${ROUTER_PORT:-15888}
 bootstrap=${BOOTSTRAP_PORT:-9998}

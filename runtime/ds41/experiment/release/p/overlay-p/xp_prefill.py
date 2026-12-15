@@ -12,6 +12,10 @@ def stamp(cursor):
     cursor[2].append(now())
 
 def start(batch):
+    import xf_flow
+    xf_flow.enter(batch)
+    import cp8_query
+    cp8_query.install()
     from sglang.srt.runtime_context import get_parallel
     if get_parallel().tp_rank!=0:return None
     mode=cfg()
@@ -45,6 +49,8 @@ def readout(c,dev):
         log('EVENT_ERR',err=str(e)[:100])
 
 def finish(c,l):
+    import xf_flow
+    xf_flow.exit_batch()
     if c is None:return
     import torch
     stamp(c)
@@ -116,7 +122,8 @@ def _install_logit_limit(entry):
         @functools.wraps(old)
         def rows(*,num_rows,num_cols,device_index):
             native=old(num_rows=num_rows,num_cols=num_cols,device_index=device_index)
-            if not policy(3) or num_rows<1 or num_cols<1:return native
+            from xf_flow import native_scores
+            if native_scores() or not policy(3) or num_rows<1 or num_cols<1:return native
             limit=128*1024*1024
             stride=num_cols*mod.MQA_LOGITS_BYTES_PER_ELEM
             if num_rows*stride<=limit or mod.torch.cuda.is_current_stream_capturing():return native

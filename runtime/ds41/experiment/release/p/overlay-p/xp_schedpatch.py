@@ -55,6 +55,8 @@ def adapt(src):
     s=src[:main]+part+src[end:]
     old='        # Stream requests which have finished transfer\n'
     assert s.count(old)==1
+    from xf_flow import join_vote
+    s=join_vote(s)
     return s.replace(old,'        from xp_schedpatch import released as _xp_release\n        _xp_release(done_reqs)\n'+old)
 
 
@@ -95,4 +97,5 @@ def cfg_run():return cfg()['run']
 def shape_cap(src):
     marker='        adder = PrefillAdder(\n'
     assert src.count(marker)==1
-    return src.replace(marker,"        from xp_schedpatch import bounded_rows as _xp_cap\n        chunked_prefill_size=_xp_cap(self,chunked_prefill_size)\n"+marker)
+    from xf_flow import schedule
+    return schedule(src.replace(marker,"        from xp_schedpatch import bounded_rows as _xp_cap\n        chunked_prefill_size=_xp_cap(self,chunked_prefill_size)\n"+marker))

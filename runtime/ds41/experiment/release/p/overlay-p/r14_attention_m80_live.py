@@ -73,6 +73,12 @@ def use_bucket(layer, rows, positions, batch):
         _, rank = identity(batch)
         if rank == 0:
             print('SCNET_M80_ROUTED', rid, int(enabled), flush=True)
+    import cp8_fusion
+    if (cp8_fusion.enabled(shape) and enabled and not audit and (layer.wo_a.weight.shape==(8192,4096) and layer.wo_a.weight_scale.shape==(8192,1) and layer.wo_a.weight.is_contiguous() and layer.wo_a.weight_scale.is_contiguous())
+            and rows.shape[1:] == (64, 512) and rows.is_contiguous()
+            and positions.shape == (shape,) and positions.is_contiguous()
+            and positions.dtype == torch.int64 and eligible(batch, rows)):
+        return True, ('cp8', fit)
     return (enabled and fit), audit
 
 
@@ -84,6 +90,10 @@ def project(layer, inputs, positions, batch, audit):
     if evidence.folder:evidence.hit("woa",layer.layer_id,len(inputs))
     angular = positions, torch.view_as_real(layer.freqs_cis)
     weight = layer.wo_a
+    if isinstance(audit, tuple) and audit[0] == 'cp8':
+        import cp8_fusion
+        with replay.projection_mode(layer):
+            return cp8_fusion.output(inputs, weight, angular, audit[1], padded_projection, replay)
     with replay.projection_mode(layer):
         encoded = padded_projection()(inputs, weight.weight, weight.weight_scale, 8, 1024,
                                       angular=angular, bucket=(inputs.shape[0]+511)//512*512)[:inputs.shape[0]]
@@ -231,7 +241,7 @@ def transform(source):
             raise RuntimeError(f'Cannot locate the retained attention path near {before.strip()}')
         source = source.replace(before, after, 1)
 
-    replace('_FP8_WO_A_GEMM = envs.', 'import r14_attention_m80_live as _m80\n\n\n_FP8_WO_A_GEMM = envs.')
+    replace('_FP8_WO_A_GEMM = envs.', 'import cp8_attention as _cp8\nimport r14_attention_m80_live as _m80\n\n\n_FP8_WO_A_GEMM = envs.')
     replace('        attn_k = kv if kv is not None else q\n',
             '        attn_k = kv if kv is not None else q\n        _m80.statistics_stage("before-core")\n')
     replace('            o = o[:, tp_slice, :]\n        if (\n            self.wo_a_fp8',
@@ -254,6 +264,9 @@ def transform(source):
                     o = _m80.project(self, o, positions, forward_batch, m80_audit)
                 elif _is_hcu and not get_forward().sp_active''')
 
+    anchor='            attn_q = q_padded if q_padded is not None else q\n'
+    replace(anchor,anchor+'            if q_padded is None and not is_in_breakable_cuda_graph():\n'
+                          '                _cp8.arm(self,forward_batch,attn_q,positions,inv_rope,get_forward().sp_active)\n')
     start = '            tail_graph_runner = get_forward().dsv41_tail_graph_runner\n'
     end = '            del x\n            return mhc.run_attn_post('
     assert source.count(start) == 1

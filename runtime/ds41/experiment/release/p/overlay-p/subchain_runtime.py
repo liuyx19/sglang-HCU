@@ -37,6 +37,9 @@ def plugin(name,plan):
         loader=importlib.util.spec_from_file_location(module_name,path)
         module=importlib.util.module_from_spec(loader);sys.modules[module_name]=module;loader.loader.exec_module(module)
         assert module.CANDIDATE==name
+        if name in ("DG-THREE","FLASHMLA-R20"):
+            from cp8_attention import bind
+            bind(module,name,plan)
         PLUGINS[key]=module
     return PLUGINS[key]
 

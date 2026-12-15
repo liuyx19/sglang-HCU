@@ -99,7 +99,7 @@ def query_prepare(module, x, positions, output, batch):
         QUERY_SCOPE.reset(token)
 
 
-def project(module, x):
+def project(module, x, positions=None, q_out=None):
     import torch
     layer=module.wq_b
     active,diagnostic=QUERY_SCOPE.get()
@@ -127,6 +127,12 @@ def project(module, x):
 
     qint,scale=(x.q,x.scale) if prequant else per_token_quant_int8(x)
     w=layer.weight.t().contiguous()
+    import cp8_query
+    if (cp8_query.enabled(len(operand)) and not module.q_head_norm and q_out is None
+            and module.n_local_heads == 64 and module.head_dim == 512 and module.qk_rope_head_dim == 64
+            and positions is not None and positions.is_contiguous() and module.freqs_cis.is_contiguous()
+            and qint.is_contiguous() and scale.is_contiguous() and layer.weight_scale.is_contiguous()):
+        return cp8_query.fused(qint,w,scale,layer.weight_scale,positions,module.freqs_cis,quant_ops), True
     import stack_evidence as evidence
     if evidence.folder:evidence.hit("q-projection",len(operand))
     candidate=quant_ops.blaslt_scaled_mm(qint,w,scale_a=scale,scale_b=layer.weight_scale,
@@ -151,7 +157,9 @@ def model_transform(source):
     assert key and next_key
     body=replace(body,'        q, _ = self.wq_b(q)\n',
                        '        from b123_live_hooks import project as _b123_project\n'
-                       '        q, _ = _b123_project(self,q)\n')
+                       '        q, _rotated = _b123_project(self,q,positions,q_out)\n'
+                       '        if _rotated is True:\n'
+                       '            return q.view(-1,64,512)\n')
     source=top+key+body+next_key+tail
     return replace(source,
                    '            q = self._compute_q_b(q_for_wqb, positions, q_out)\n\n        return q, kv\n',
